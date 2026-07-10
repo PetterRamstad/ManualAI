@@ -10,12 +10,12 @@ from app.db.session import get_db
 logger = logging.getLogger(__name__)
 
 router = APIRouter(
-    prefix="/api/v1",
+    prefix="/health",
     tags=["health"],
 )
 
 
-@router.get("/health")
+@router.get("")
 def health_check(
     db: Annotated[Session, Depends(get_db)],
 ) -> dict[str, str]:

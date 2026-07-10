@@ -30,6 +30,11 @@ class Manual(Base):
         nullable=False,
     )
 
+    file_path: Mapped[str] = mapped_column(
+        String,
+        nullable=False,
+    )
+
     mime_type: Mapped[str] = mapped_column(
         String,
         nullable=False,

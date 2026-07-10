@@ -1,4 +1,5 @@
 from functools import lru_cache
+from pathlib import Path
 
 from pydantic_settings import BaseSettings, SettingsConfigDict
 
@@ -10,6 +11,13 @@ class Settings(BaseSettings):
     environment: str = "development"
     debug: bool = False
     log_level: str = "INFO"
+
+    data_directory: Path = Path("data")
+    database_directory: Path = Path("data/database")
+    upload_directory: Path = Path("data/uploads")
+    
+    max_upload_size_mb: int = 50
+
     database_url: str = "sqlite:///./data/database/manualai.db"
 
     model_config = SettingsConfigDict(
