@@ -1,8 +1,11 @@
 import logging
 from collections.abc import Callable
 from contextlib import asynccontextmanager
+from pathlib import Path
 
 from fastapi import FastAPI
+from fastapi.responses import FileResponse
+from fastapi.staticfiles import StaticFiles
 
 from app.api.routes.health import router as health_router
 from app.api.routes.manuals import router as manuals_router
@@ -11,6 +14,9 @@ from app.core.logging import configure_logging
 from app.db.init_db import init_db
 
 configure_logging()
+
+PROJECT_ROOT = Path(__file__).resolve().parents[2]
+FRONTEND_DIRECTORY = PROJECT_ROOT / "frontend"
 
 settings = get_settings()
 logger = logging.getLogger(__name__)
@@ -41,6 +47,12 @@ def create_app(
         debug=settings.debug,
         lifespan=lifespan,
     )
+    
+    application.mount(
+    "/static",
+    StaticFiles(directory=FRONTEND_DIRECTORY),
+    name="static",
+    )
 
     application.include_router(
         health_router,
@@ -51,6 +63,15 @@ def create_app(
         manuals_router,
         prefix="/api/v1",
     )
+    
+    @application.get(
+    "/",
+    include_in_schema=False,
+    )
+    def serve_frontend() -> FileResponse:
+        return FileResponse(
+            FRONTEND_DIRECTORY / "index.html"
+        )
 
     return application
 
