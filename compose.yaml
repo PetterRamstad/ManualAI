@@ -1,0 +1,36 @@
+services:
+  manualai:
+    build:
+      context: .
+      dockerfile: Dockerfile
+
+    container_name: manualai
+
+    ports:
+      - "8000:8000"
+
+    volumes:
+      - ./data:/app/data
+
+    environment:
+      ENVIRONMENT: production
+      DEBUG: "false"
+      DATABASE_URL: sqlite:////app/data/database/manualai.db
+      DATA_DIRECTORY: /app/data
+      DATABASE_DIRECTORY: /app/data/database
+      UPLOAD_DIRECTORY: /app/data/uploads
+
+    healthcheck:
+      test:
+        [
+          "CMD",
+          "python",
+          "-c",
+          "import urllib.request; urllib.request.urlopen('http://localhost:8000/api/v1/health')",
+        ]
+      interval: 30s
+      timeout: 5s
+      retries: 3
+      start_period: 10s
+
+    restart: unless-stopped
