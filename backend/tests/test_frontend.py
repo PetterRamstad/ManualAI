@@ -77,8 +77,8 @@ def test_frontend_references_static_assets(
 ) -> None:
     response = client.get("/")
 
-    assert '/static/css/styles.css' in response.text
-    assert '/static/js/app.js' in response.text
+    assert "/static/css/styles.css" in response.text
+    assert "/static/js/app.js" in response.text
 
 
 def test_frontend_and_api_are_served_by_same_application(

@@ -17,6 +17,7 @@ CHUNK_SIZE = 1024 * 1024
 
 logger = logging.getLogger(__name__)
 
+
 def create_manual(
     db: Session,
     file: UploadFile,
@@ -66,8 +67,7 @@ def create_manual(
         )
 
         db.add(manual)
-        db.commit()
-        db.refresh(manual)
+        db.flush()
 
         return manual
 
@@ -79,6 +79,7 @@ def create_manual(
 
         raise
 
+
 def get_manuals(db: Session) -> list[Manual]:
     statement = select(Manual).order_by(
         Manual.created_at.desc(),
@@ -87,14 +88,17 @@ def get_manuals(db: Session) -> list[Manual]:
 
     return list(db.scalars(statement).all())
 
+
 def get_manual(
     db: Session,
     manual_id: int,
 ) -> Manual | None:
     return db.get(Manual, manual_id)
 
+
 def get_manual_file_path(manual: Manual) -> Path:
     return Path(manual.file_path)
+
 
 def delete_manual(
     db: Session,
