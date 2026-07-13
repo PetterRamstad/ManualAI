@@ -1,9 +1,13 @@
 from datetime import UTC, datetime
+from typing import TYPE_CHECKING
 
 from sqlalchemy import DateTime, Integer, String
-from sqlalchemy.orm import Mapped, mapped_column
+from sqlalchemy.orm import Mapped, mapped_column, relationship
 
 from app.db.base import Base
+
+if TYPE_CHECKING:
+    from app.models.processing_job import ProcessingJob
 
 
 def utc_now() -> datetime:
@@ -67,4 +71,9 @@ class Manual(Base):
         nullable=False,
         default=utc_now,
         onupdate=utc_now,
+    )
+
+    processing_jobs: Mapped[list["ProcessingJob"]] = relationship(
+        back_populates="manual",
+        cascade="all, delete-orphan",
     )

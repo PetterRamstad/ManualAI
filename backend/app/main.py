@@ -9,9 +9,19 @@ from fastapi.staticfiles import StaticFiles
 
 from app.api.routes.health import router as health_router
 from app.api.routes.manuals import router as manuals_router
+from app.background.task_runner import (
+    InProcessBackgroundTaskRunner,
+)
 from app.core.config import get_settings
 from app.core.logging import configure_logging
 from app.db.init_db import init_db
+from app.db.session import SessionLocal
+from app.processing.document_processor import (
+    PlaceholderDocumentProcessor,
+)
+from app.processing.orchestrator import ProcessingOrchestrator
+from app.processing.recovery import ProcessingRecoveryService
+from app.processing.runtime import ProcessingRuntime
 
 configure_logging()
 
@@ -22,11 +32,40 @@ settings = get_settings()
 logger = logging.getLogger(__name__)
 
 
+def create_processing_runtime() -> ProcessingRuntime:
+    task_runner = InProcessBackgroundTaskRunner(
+        max_workers=settings.background_worker_count,
+    )
+
+    document_processor = PlaceholderDocumentProcessor()
+
+    processing_orchestrator = ProcessingOrchestrator(
+        session_factory=SessionLocal,
+        document_processor=document_processor,
+    )
+
+    return ProcessingRuntime(
+        task_runner=task_runner,
+        orchestrator=processing_orchestrator,
+    )
+
+
 def create_app(
     initialize_database: Callable[[], None] = init_db,
+    processing_runtime: ProcessingRuntime | None = None,
+    processing_recovery_service: ProcessingRecoveryService | None = None,
 ) -> FastAPI:
+    if processing_runtime is None:
+        processing_runtime = create_processing_runtime()
+
+    if processing_recovery_service is None:
+        processing_recovery_service = ProcessingRecoveryService(
+            session_factory=SessionLocal,
+            processing_runtime=processing_runtime,
+        )
+
     @asynccontextmanager
-    async def lifespan(app: FastAPI):
+    async def lifespan(_app: FastAPI):
         logger.info(
             "Starting %s in %s environment",
             settings.app_name,
@@ -36,9 +75,19 @@ def create_app(
         initialize_database()
         logger.info("Database initialized")
 
+        processing_recovery_service.recover()
+        logger.info("Processing recovery completed")
+
         yield
 
-        logger.info("Shutting down %s", settings.app_name)
+        logger.info(
+            "Shutting down %s",
+            settings.app_name,
+        )
+
+        processing_runtime.shutdown()
+
+        logger.info("Background processing runtime shut down")
 
     application = FastAPI(
         title=settings.app_name,
@@ -47,11 +96,13 @@ def create_app(
         debug=settings.debug,
         lifespan=lifespan,
     )
-    
+
+    application.state.processing_runtime = processing_runtime
+
     application.mount(
-    "/static",
-    StaticFiles(directory=FRONTEND_DIRECTORY),
-    name="static",
+        "/static",
+        StaticFiles(directory=FRONTEND_DIRECTORY),
+        name="static",
     )
 
     application.include_router(
@@ -63,15 +114,13 @@ def create_app(
         manuals_router,
         prefix="/api/v1",
     )
-    
+
     @application.get(
-    "/",
-    include_in_schema=False,
+        "/",
+        include_in_schema=False,
     )
     def serve_frontend() -> FileResponse:
-        return FileResponse(
-            FRONTEND_DIRECTORY / "index.html"
-        )
+        return FileResponse(FRONTEND_DIRECTORY / "index.html")
 
     return application
 

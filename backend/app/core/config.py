@@ -15,8 +15,9 @@ class Settings(BaseSettings):
     data_directory: Path = Path("data")
     database_directory: Path = Path("data/database")
     upload_directory: Path = Path("data/uploads")
-    
+
     max_upload_size_mb: int = 50
+    background_worker_count: int = 2
 
     database_url: str = "sqlite:///./data/database/manualai.db"
 

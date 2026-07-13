@@ -5,6 +5,7 @@ description = "Private multimodal manual management and RAG system"
 readme = "README.md"
 requires-python = ">=3.12,<3.13"
 dependencies = [
+    "alembic>=1.18.5",
     "fastapi>=0.139.0",
     "pydantic-settings>=2.14.2",
     "python-multipart>=0.0.32",
