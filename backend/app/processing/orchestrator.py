@@ -27,6 +27,11 @@ class ProcessingOrchestrator:
         self,
         processing_job_id: int,
     ) -> None:
+        logger.info(
+            "Processing job started: job_id=%s",
+            processing_job_id,
+        )
+
         with self._session_factory() as db:
             processing_job = db.get(
                 ProcessingJob,
@@ -34,11 +39,20 @@ class ProcessingOrchestrator:
             )
 
             if processing_job is None:
-                logger.error(
-                    "Processing job %s does not exist",
+                logger.warning(
+                    "Processing job not found: job_id=%s",
                     processing_job_id,
                 )
                 return
+
+            manual = processing_job.manual
+
+            logger.info(
+                "Processing manual: job_id=%s manual_id=%s filename=%s",
+                processing_job.id,
+                manual.id,
+                manual.original_filename,
+            )
 
             try:
                 mark_job_processing(
@@ -46,7 +60,12 @@ class ProcessingOrchestrator:
                     processing_job=processing_job,
                 )
 
-                file_path = Path(processing_job.manual.file_path)
+                logger.info(
+                    "Processing job status changed: job_id=%s status=processing",
+                    processing_job.id,
+                )
+
+                file_path = Path(manual.file_path)
 
                 self._document_processor.process(
                     file_path=file_path,
@@ -57,10 +76,18 @@ class ProcessingOrchestrator:
                     processing_job=processing_job,
                 )
 
+                logger.info(
+                    "Processing job completed: job_id=%s manual_id=%s",
+                    processing_job.id,
+                    manual.id,
+                )
+
             except Exception as exc:
                 logger.exception(
-                    "Processing job %s failed",
-                    processing_job_id,
+                    "Processing job failed: job_id=%s manual_id=%s error=%s",
+                    processing_job.id,
+                    manual.id,
+                    exc,
                 )
 
                 db.rollback()

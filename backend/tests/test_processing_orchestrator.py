@@ -1,5 +1,7 @@
+import logging
 from pathlib import Path
 
+from _pytest.logging import LogCaptureFixture
 from app.models.manual import Manual
 from app.models.processing_job import (
     ProcessingJob,
@@ -156,3 +158,21 @@ def test_orchestrator_handles_missing_processing_job(
     orchestrator.process_job(999)
 
     assert document_processor.processed_files == []
+
+
+def test_orchestrator_logs_missing_processing_job(
+    testing_session_local: sessionmaker[Session],
+    caplog: LogCaptureFixture,
+) -> None:
+    document_processor = SuccessfulDocumentProcessor()
+
+    orchestrator = ProcessingOrchestrator(
+        session_factory=testing_session_local,
+        document_processor=document_processor,
+    )
+
+    with caplog.at_level(logging.WARNING):
+        orchestrator.process_job(999)
+
+    assert "Processing job not found" in caplog.text
+    assert "job_id=999" in caplog.text
