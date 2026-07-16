@@ -1,31 +1,21 @@
-import logging
-from pathlib import Path
 from typing import Protocol
 
-logger = logging.getLogger(__name__)
+from sqlalchemy.orm import Session
+
+from app.models.manual import Manual
 
 
 class DocumentProcessor(Protocol):
+    """Coordinates the processing of an uploaded manual.
+
+    Implementations orchestrate extraction and persistence while
+    allowing domain-specific exceptions to propagate to the caller.
+    """
+
     def process(
         self,
-        file_path: Path,
-    ) -> None: ...
-
-
-class PlaceholderDocumentProcessor:
-    def process(
-        self,
-        file_path: Path,
+        db: Session,
+        manual: Manual,
     ) -> None:
-        logger.info(
-            "Placeholder document processing started: file_path=%s",
-            file_path,
-        )
-
-        if not file_path.is_file():
-            raise FileNotFoundError(f"Manual file does not exist: {file_path}")
-
-        logger.info(
-            "Placeholder document processing completed: file_path=%s",
-            file_path,
-        )
+        """Process a manual within the caller's transaction."""
+        ...

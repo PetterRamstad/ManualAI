@@ -3,13 +3,14 @@ from pathlib import Path
 
 import app.services.manual_ingestion_service as ingestion_service
 import pytest
+from app.extraction.pdfplumber_extractor import PdfPlumberExtractor
 from app.models.manual import Manual
 from app.models.processing_job import (
     ProcessingJob,
     ProcessingStatus,
 )
-from app.processing.document_processor import (
-    PlaceholderDocumentProcessor,
+from app.processing.default_document_processor import (
+    DefaultDocumentProcessor,
 )
 from app.processing.orchestrator import ProcessingOrchestrator
 from app.processing.runtime import ProcessingRuntime
@@ -24,7 +25,9 @@ def create_processing_runtime(
     testing_session_local: sessionmaker[Session],
     task_runner: FakeBackgroundTaskRunner,
 ) -> ProcessingRuntime:
-    document_processor = PlaceholderDocumentProcessor()
+    document_processor = DefaultDocumentProcessor(
+        extractor=PdfPlumberExtractor(),
+    )
 
     orchestrator = ProcessingOrchestrator(
         session_factory=testing_session_local,

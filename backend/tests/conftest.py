@@ -5,8 +5,11 @@ import pytest
 from app.core.config import get_settings
 from app.db.base import Base
 from app.db.session import get_db
+from app.extraction.pdfplumber_extractor import PdfPlumberExtractor
 from app.main import create_app
-from app.processing.document_processor import PlaceholderDocumentProcessor
+from app.processing.default_document_processor import (
+    DefaultDocumentProcessor,
+)
 from app.processing.orchestrator import ProcessingOrchestrator
 from app.processing.recovery import ProcessingRecoveryService
 from app.processing.runtime import ProcessingRuntime
@@ -87,7 +90,9 @@ def test_processing_runtime(
     testing_session_local: sessionmaker[Session],
     fake_task_runner: FakeBackgroundTaskRunner,
 ) -> ProcessingRuntime:
-    document_processor = PlaceholderDocumentProcessor()
+    document_processor = DefaultDocumentProcessor(
+        extractor=PdfPlumberExtractor(),
+    )
 
     processing_orchestrator = ProcessingOrchestrator(
         session_factory=testing_session_local,

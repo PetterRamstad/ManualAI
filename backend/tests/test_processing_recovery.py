@@ -6,14 +6,12 @@ from app.models.processing_job import (
     ProcessingJob,
     ProcessingStatus,
 )
-from app.processing.document_processor import (
-    PlaceholderDocumentProcessor,
-)
 from app.processing.orchestrator import ProcessingOrchestrator
 from app.processing.recovery import ProcessingRecoveryService
 from app.processing.runtime import ProcessingRuntime
 from sqlalchemy.orm import Session, sessionmaker
 from tests.helpers.background import FakeBackgroundTaskRunner
+from tests.helpers.processing import SuccessfulDocumentProcessor
 
 
 def create_manual(
@@ -64,7 +62,7 @@ def create_recovery_service(
     testing_session_local: sessionmaker[Session],
     task_runner: FakeBackgroundTaskRunner,
 ) -> ProcessingRecoveryService:
-    document_processor = PlaceholderDocumentProcessor()
+    document_processor = SuccessfulDocumentProcessor()
 
     orchestrator = ProcessingOrchestrator(
         session_factory=testing_session_local,

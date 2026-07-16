@@ -1,5 +1,4 @@
 import logging
-from pathlib import Path
 
 from sqlalchemy.orm import Session, sessionmaker
 
@@ -65,10 +64,9 @@ class ProcessingOrchestrator:
                     processing_job.id,
                 )
 
-                file_path = Path(manual.file_path)
-
                 self._document_processor.process(
-                    file_path=file_path,
+                    db=db,
+                    manual=manual,
                 )
 
                 mark_job_completed(
