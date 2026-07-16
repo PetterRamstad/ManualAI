@@ -1,10 +1,6 @@
 from pathlib import Path
 
 from app.models.manual import Manual
-from app.models.processing_job import (
-    ProcessingJob,
-    ProcessingStatus,
-)
 from fastapi.testclient import TestClient
 from sqlalchemy import select
 from sqlalchemy.orm import Session
@@ -27,6 +23,8 @@ def test_upload_manual_creates_pending_processing_job(
     )
 
     assert response.status_code == 201
+
+    from app.models.processing_job import ProcessingJob, ProcessingStatus
 
     processing_job = db_session.scalar(select(ProcessingJob))
 
