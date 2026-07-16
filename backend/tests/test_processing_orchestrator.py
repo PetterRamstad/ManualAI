@@ -103,7 +103,8 @@ def test_orchestrator_processes_manual_file(
 
     orchestrator.process_job(processing_job.id)
 
-    assert document_processor.processed_files == [file_path]
+    assert len(document_processor.processed_manuals) == 1
+    assert document_processor.processed_manuals[0].file_path == str(file_path)
 
 
 def test_orchestrator_marks_failed_processing_job(
@@ -156,7 +157,7 @@ def test_orchestrator_handles_missing_processing_job(
 
     orchestrator.process_job(999)
 
-    assert document_processor.processed_files == []
+    assert document_processor.processed_manuals == []
 
 
 def test_orchestrator_logs_missing_processing_job(

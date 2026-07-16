@@ -181,6 +181,7 @@ def test_create_returns_populated_document(
     assert page.page_number == 1
     assert page.text == "Content"
 
+
 def test_replace_replaces_existing_extraction(
     db_session: Session,
 ) -> None:
@@ -219,9 +220,7 @@ def test_replace_replaces_existing_extraction(
         ),
     )
 
-    documents = db_session.scalars(
-        select(ExtractedDocument)
-    ).all()
+    documents = db_session.scalars(select(ExtractedDocument)).all()
 
     assert len(documents) == 1
 

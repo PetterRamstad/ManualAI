@@ -16,8 +16,9 @@ from app.core.config import get_settings
 from app.core.logging import configure_logging
 from app.db.init_db import init_db
 from app.db.session import SessionLocal
-from app.processing.document_processor import (
-    PlaceholderDocumentProcessor,
+from app.extraction.pdfplumber_extractor import PdfPlumberExtractor
+from app.processing.default_document_processor import (
+    DefaultDocumentProcessor,
 )
 from app.processing.orchestrator import ProcessingOrchestrator
 from app.processing.recovery import ProcessingRecoveryService
@@ -35,7 +36,9 @@ def create_processing_runtime() -> ProcessingRuntime:
         max_workers=settings.background_worker_count,
     )
 
-    document_processor = PlaceholderDocumentProcessor()
+    document_processor = DefaultDocumentProcessor(
+        extractor=PdfPlumberExtractor(),
+    )
 
     processing_orchestrator = ProcessingOrchestrator(
         session_factory=SessionLocal,

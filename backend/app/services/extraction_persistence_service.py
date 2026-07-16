@@ -40,6 +40,7 @@ class ExtractionPersistenceService:
 
     If an extraction already exists, use replace().
     """
+
     def replace(
         self,
         manual: Manual,
