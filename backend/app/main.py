@@ -23,8 +23,6 @@ from app.processing.orchestrator import ProcessingOrchestrator
 from app.processing.recovery import ProcessingRecoveryService
 from app.processing.runtime import ProcessingRuntime
 
-configure_logging()
-
 PROJECT_ROOT = Path(__file__).resolve().parents[2]
 FRONTEND_DIRECTORY = PROJECT_ROOT / "frontend"
 
@@ -54,6 +52,7 @@ def create_app(
     initialize_database: Callable[[], None] = init_db,
     processing_runtime: ProcessingRuntime | None = None,
     processing_recovery_service: ProcessingRecoveryService | None = None,
+    configure_application_logging: Callable[[], None] = configure_logging,
 ) -> FastAPI:
     if processing_runtime is None:
         processing_runtime = create_processing_runtime()

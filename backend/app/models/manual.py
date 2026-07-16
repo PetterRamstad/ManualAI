@@ -7,6 +7,7 @@ from sqlalchemy.orm import Mapped, mapped_column, relationship
 from app.db.base import Base
 
 if TYPE_CHECKING:
+    from app.models.extracted_document import ExtractedDocument
     from app.models.processing_job import ProcessingJob
 
 
@@ -76,4 +77,10 @@ class Manual(Base):
     processing_jobs: Mapped[list["ProcessingJob"]] = relationship(
         back_populates="manual",
         cascade="all, delete-orphan",
+    )
+
+    extracted_document: Mapped["ExtractedDocument | None"] = relationship(
+        back_populates="manual",
+        cascade="all, delete-orphan",
+        single_parent=True,
     )
