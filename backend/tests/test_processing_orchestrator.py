@@ -1,7 +1,6 @@
-import logging
 from pathlib import Path
+from unittest.mock import patch
 
-from _pytest.logging import LogCaptureFixture
 from app.models.manual import Manual
 from app.models.processing_job import (
     ProcessingJob,
@@ -162,7 +161,6 @@ def test_orchestrator_handles_missing_processing_job(
 
 def test_orchestrator_logs_missing_processing_job(
     testing_session_local: sessionmaker[Session],
-    caplog: LogCaptureFixture,
 ) -> None:
     document_processor = SuccessfulDocumentProcessor()
 
@@ -171,8 +169,10 @@ def test_orchestrator_logs_missing_processing_job(
         document_processor=document_processor,
     )
 
-    with caplog.at_level(logging.WARNING):
+    with patch("app.processing.orchestrator.logger.warning") as mock_warning:
         orchestrator.process_job(999)
 
-    assert "Processing job not found" in caplog.text
-    assert "job_id=999" in caplog.text
+    mock_warning.assert_called_once_with(
+        "Processing job not found: job_id=%s",
+        999,
+    )

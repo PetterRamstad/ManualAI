@@ -6,12 +6,21 @@ from sqlalchemy import engine_from_config, pool
 
 from alembic import context
 
+print("=== METADATA TABLES ===")
+print(sorted(Base.metadata.tables.keys()))
+print("=======================")
+
 config = context.config
 settings = get_settings()
 
+database_url = config.attributes.get(
+    "database_url",
+    settings.database_url,
+)
+
 config.set_main_option(
     "sqlalchemy.url",
-    settings.database_url,
+    database_url,
 )
 
 if config.config_file_name is not None:

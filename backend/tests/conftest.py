@@ -119,6 +119,7 @@ def client(
         initialize_database=lambda: None,
         processing_runtime=test_processing_runtime,
         processing_recovery_service=test_processing_recovery_service,
+        configure_application_logging=lambda: None,
     )
 
     test_app.dependency_overrides[get_db] = override_get_db
