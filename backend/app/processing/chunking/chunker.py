@@ -18,7 +18,6 @@ class Chunker(Protocol):
 
     def chunk(
         self,
-        document: Path,
         extraction: ExtractionResult,
     ) -> tuple[DocumentChunk, ...]:
         """Splits an extracted document into chunks."""
