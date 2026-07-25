@@ -142,7 +142,7 @@ from dataclasses import dataclass
 
 from sentence_transformers import SentenceTransformer
 
-from app.processing.chunking.models import DocumentChunk
+from app.processing.chunking import DocumentChunk
 ```
 
 Avoid wildcard imports.

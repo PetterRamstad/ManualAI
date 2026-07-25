@@ -1,9 +1,8 @@
 from dataclasses import dataclass
-from uuid import UUID
 
 
 @dataclass(frozen=True, slots=True)
-class Embedding:
+class DocumentEmbedding:
     """Semantic vector representation of a DocumentChunk."""
 
     chunk_id: int

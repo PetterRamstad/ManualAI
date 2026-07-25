@@ -1,14 +1,10 @@
-from uuid import uuid4
-
 import pytest
-
-from app.processing.chunking.models import DocumentChunk
+from app.processing.chunking import DocumentChunk
 from app.processing.embedding import (
-    Embedding,
+    DocumentEmbedding,
     EmbeddingGenerationError,
     SentenceTransformerConfiguration,
 )
-
 from fake_embedding_engine import FakeEmbeddingEngine
 
 
@@ -27,8 +23,8 @@ def create_chunk(
 
 def create_embedding(
     chunk: DocumentChunk,
-) -> Embedding:
-    return Embedding(
+) -> DocumentEmbedding:
+    return DocumentEmbedding(
         chunk_id=chunk.chunk_id,
         model_name="test-model",
         vector=(0.1, 0.2, 0.3),
@@ -56,16 +52,13 @@ def test_returns_embedding_objects() -> None:
 
     result = engine.embed((chunk,))
 
-    assert all(
-        isinstance(item, Embedding)
-        for item in result
-    )
+    assert all(isinstance(item, DocumentEmbedding) for item in result)
 
 
 def test_preserves_embedding_order() -> None:
-    chunk1 = create_chunk("One")
-    chunk2 = create_chunk("Two")
-    chunk3 = create_chunk("Three")
+    chunk1 = create_chunk(text="One")
+    chunk2 = create_chunk(text="Two")
+    chunk3 = create_chunk(text="Three")
 
     expected = (
         create_embedding(chunk1),
@@ -124,17 +117,20 @@ def test_records_calls() -> None:
 
 
 def test_multiple_calls_are_recorded() -> None:
-    chunk1 = create_chunk("One")
-    chunk2 = create_chunk("Two")
+    chunk1 = create_chunk(text="One")
+    chunk2 = create_chunk(text="Two")
+    chunk3 = create_chunk(text="Three")
 
     engine = FakeEmbeddingEngine()
 
     engine.embed((chunk1,))
     engine.embed((chunk2,))
+    engine.embed((chunk3,))
 
-    assert engine.call_count == 2
+    assert engine.call_count == 3
 
     assert engine.calls == [
         (chunk1,),
         (chunk2,),
+        (chunk3,),
     ]

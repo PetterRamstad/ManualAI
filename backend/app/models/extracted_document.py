@@ -9,6 +9,7 @@ from app.db.base import Base
 if TYPE_CHECKING:
     from app.models.extracted_page import ExtractedPage
     from app.models.manual import Manual
+    from app.models.stored_chunk import StoredChunk
 
 
 def utc_now() -> datetime:
@@ -16,6 +17,11 @@ def utc_now() -> datetime:
 
 
 class ExtractedDocument(Base):
+    chunks: Mapped[list["StoredChunk"]] = relationship(
+        back_populates="extracted_document",
+        cascade="all, delete-orphan",
+    )
+
     __tablename__ = "extracted_documents"
 
     id: Mapped[int] = mapped_column(
