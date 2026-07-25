@@ -1,6 +1,6 @@
-from app.processing.chunking.models import DocumentChunk
+from app.processing.chunking import DocumentChunk
 from app.processing.embedding import (
-    Embedding,
+    DocumentEmbedding,
     EmbeddingEngine,
     SentenceTransformerConfiguration,
 )
@@ -11,7 +11,7 @@ class FakeEmbeddingEngine(EmbeddingEngine):
 
     def __init__(
         self,
-        embeddings: tuple[Embedding, ...] = (),
+        embeddings: tuple[DocumentEmbedding, ...] = (),
         exception: Exception | None = None,
         configuration: SentenceTransformerConfiguration | None = None,
     ) -> None:
@@ -36,7 +36,7 @@ class FakeEmbeddingEngine(EmbeddingEngine):
     def embed(
         self,
         chunks: tuple[DocumentChunk, ...],
-    ) -> tuple[Embedding, ...]:
+    ) -> tuple[DocumentEmbedding, ...]:
         self.calls.append(chunks)
 
         if self._exception is not None:

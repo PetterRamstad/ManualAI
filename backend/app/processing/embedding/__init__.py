@@ -5,13 +5,13 @@ from .exceptions import (
     EmbeddingGenerationError,
     EmbeddingModelLoadError,
 )
-from .models import Embedding
+from .models import DocumentEmbedding
 from .sentence_transformer_embedding_engine import (
     SentenceTransformerEmbeddingEngine,
 )
 
 __all__ = [
-    "Embedding",
+    "DocumentEmbedding",
     "EmbeddingEngine",
     "EmbeddingError",
     "EmbeddingGenerationError",

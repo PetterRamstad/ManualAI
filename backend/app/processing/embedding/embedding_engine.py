@@ -1,9 +1,9 @@
 from typing import Protocol
 
-from app.processing.chunking.models import DocumentChunk
+from app.processing.chunking import DocumentChunk
 
 from .configuration import SentenceTransformerConfiguration
-from .models import Embedding
+from .models import DocumentEmbedding
 
 
 class EmbeddingEngine(Protocol):
@@ -16,5 +16,5 @@ class EmbeddingEngine(Protocol):
     def embed(
         self,
         chunks: tuple[DocumentChunk, ...],
-    ) -> tuple[Embedding, ...]:
+    ) -> tuple[DocumentEmbedding, ...]:
         """Generate embeddings for the supplied document chunks."""
