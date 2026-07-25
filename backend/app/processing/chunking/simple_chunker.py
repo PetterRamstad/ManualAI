@@ -13,9 +13,7 @@ class SimpleChunker(Chunker):
         configuration: SimpleChunkerConfiguration | None = None,
     ) -> None:
         self._configuration = (
-            configuration
-            if configuration is not None
-            else SimpleChunkerConfiguration()
+            configuration if configuration is not None else SimpleChunkerConfiguration()
         )
 
     @property
@@ -50,7 +48,8 @@ class SimpleChunker(Chunker):
         overlap = self.configuration.overlap
         step = chunk_size - overlap
 
-        if step <= 0: raise ValueError("chunk_size must be greater than overlap.")
+        if step <= 0:
+            raise ValueError("chunk_size must be greater than overlap.")
 
         chunks: list[DocumentChunk] = []
 

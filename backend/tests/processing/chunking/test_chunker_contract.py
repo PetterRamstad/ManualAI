@@ -1,9 +1,9 @@
-from app.processing.chunking import DocumentChunk
+import pytest
 from app.extraction.models import (
     ExtractionPage,
     ExtractionResult,
 )
-
+from app.processing.chunking import DocumentChunk
 from tests.processing.chunking.fake_chunker import FakeChunker
 
 
@@ -64,8 +64,5 @@ def test_chunk_propagates_exception() -> None:
         exception=RuntimeError("Boom"),
     )
 
-    try:
+    with pytest.raises(RuntimeError):
         chunker.chunk(create_extraction_result())
-        assert False
-    except RuntimeError:
-        pass

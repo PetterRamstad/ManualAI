@@ -7,8 +7,7 @@ class OCREngine(Protocol):
     """Protocol for OCR engines."""
 
     @property
-    def configuration(self) -> object:
-        ...
+    def configuration(self) -> object: ...
 
     def extract_text(
         self,

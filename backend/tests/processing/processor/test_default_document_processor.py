@@ -12,6 +12,7 @@ from app.processing.default_document_processor import (
     DefaultDocumentProcessor,
 )
 from sqlalchemy.orm import Session
+from tests.processing.chunking.fake_chunker import FakeChunker
 
 
 @pytest.fixture
@@ -39,6 +40,11 @@ def extractor() -> Mock:
 
 
 @pytest.fixture
+def chunker() -> FakeChunker:
+    return FakeChunker()
+
+
+@pytest.fixture
 def db() -> Mock:
     return Mock(spec=Session)
 
@@ -46,9 +52,11 @@ def db() -> Mock:
 @pytest.fixture
 def processor(
     extractor: Mock,
+    chunker: FakeChunker,
 ) -> DefaultDocumentProcessor:
     return DefaultDocumentProcessor(
         extractor=extractor,
+        chunker=chunker,
     )
 
 
@@ -184,3 +192,49 @@ def test_process_calls_services_once(
 
     assert extractor.extract.call_count == 1
     assert persistence.replace.call_count == 1
+
+
+def test_process_calls_chunker(
+    processor: DefaultDocumentProcessor,
+    extractor: Mock,
+    chunker: FakeChunker,
+    db: Mock,
+    manual: Manual,
+    extraction_result: ExtractionResult,
+) -> None:
+    extractor.extract.return_value = extraction_result
+
+    with patch(
+        "app.processing.default_document_processor.ExtractionPersistenceService"
+    ):
+        processor.process(
+            db=db,
+            manual=manual,
+        )
+
+    assert chunker.calls == [extraction_result]
+
+
+def test_process_propagates_chunking_error(
+    extractor: Mock,
+    db: Mock,
+    manual: Manual,
+    extraction_result: ExtractionResult,
+) -> None:
+    extractor.extract.return_value = extraction_result
+
+    chunker = FakeChunker(exception=RuntimeError("Chunking failed."))
+
+    processor = DefaultDocumentProcessor(
+        extractor=extractor,
+        chunker=chunker,
+    )
+
+    with patch(
+        "app.processing.default_document_processor.ExtractionPersistenceService"
+    ):
+        with pytest.raises(RuntimeError, match="Chunking failed."):
+            processor.process(
+                db=db,
+                manual=manual,
+            )

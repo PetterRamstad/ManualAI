@@ -4,6 +4,7 @@ from sqlalchemy.orm import Session
 
 from app.extraction.extractor import PDFExtractor
 from app.models.manual import Manual
+from app.processing.chunking.chunker import Chunker
 from app.processing.document_processor import DocumentProcessor
 from app.services.extraction_persistence_service import (
     ExtractionPersistenceService,
@@ -16,8 +17,10 @@ class DefaultDocumentProcessor(DocumentProcessor):
     def __init__(
         self,
         extractor: PDFExtractor,
+        chunker: Chunker,
     ) -> None:
         self._extractor = extractor
+        self._chunker = chunker
 
     def process(
         self,
@@ -34,3 +37,8 @@ class DefaultDocumentProcessor(DocumentProcessor):
             manual=manual,
             extraction=extraction,
         )
+
+        chunks = self._chunker.chunk(extraction)
+
+        # Chunk persistence will be added in the next phase.
+        _ = chunks

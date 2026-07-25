@@ -1,7 +1,6 @@
 from pathlib import Path
 
 import pytest
-
 from app.rendering import (
     PDFRenderingError,
     PyMuPDFRenderer,

@@ -17,6 +17,7 @@ from fastapi.testclient import TestClient
 from sqlalchemy import create_engine, event
 from sqlalchemy.orm import Session, sessionmaker
 from tests.helpers.background import FakeBackgroundTaskRunner
+from tests.processing.chunking.fake_chunker import FakeChunker
 
 
 @pytest.fixture
@@ -92,6 +93,7 @@ def test_processing_runtime(
 ) -> ProcessingRuntime:
     document_processor = DefaultDocumentProcessor(
         extractor=PdfPlumberExtractor(),
+        chunker=FakeChunker(),
     )
 
     processing_orchestrator = ProcessingOrchestrator(

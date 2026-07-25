@@ -1,8 +1,7 @@
 from pathlib import Path
 
-from PIL import Image
-
 from app.rendering.models import RenderedPage
+from PIL import Image
 
 
 class FakePDFRenderer:
@@ -16,17 +15,28 @@ class FakePDFRenderer:
         self._pages = pages or (
             RenderedPage(
                 page_number=1,
-                image=Image.new("RGB", (10, 10)),
+                image=Image.new(
+                    "RGB",
+                    (10, 10),
+                ),
             ),
         )
 
         self._exception = exception
 
+        self.calls: list[Path] = []
+
+    @property
+    def call_count(self) -> int:
+        return len(self.calls)
+
     def render(
         self,
         pdf_path: Path,
     ) -> tuple[RenderedPage, ...]:
-        if self._exception:
+        self.calls.append(pdf_path)
+
+        if self._exception is not None:
             raise self._exception
 
         return self._pages

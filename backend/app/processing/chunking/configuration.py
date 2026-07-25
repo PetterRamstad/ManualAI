@@ -16,6 +16,4 @@ class SimpleChunkerConfiguration:
             raise ValueError("overlap cannot be negative.")
 
         if self.overlap >= self.chunk_size:
-            raise ValueError(
-                "overlap must be smaller than chunk_size."
-            )
+            raise ValueError("overlap must be smaller than chunk_size.")
