@@ -2,9 +2,9 @@ from pathlib import Path
 
 from app.extraction.models import ExtractionPage, ExtractionResult
 from app.processing.ocr.exceptions import OCRExtractionError
+from app.processing.ocr.ocr_engine import OCREngine
 from app.processing.ocr.ocr_extractor import OCRExtractor
 from app.rendering.pdf_renderer import PDFRenderer
-from app.processing.ocr.ocr_engine import OCREngine
 
 
 class TesseractOCRExtractor(OCRExtractor):
@@ -44,6 +44,4 @@ class TesseractOCRExtractor(OCRExtractor):
             )
 
         except Exception as exc:
-            raise OCRExtractionError(
-                f"Failed to OCR '{pdf_path}'."
-            ) from exc
+            raise OCRExtractionError(f"Failed to OCR '{pdf_path}'.") from exc

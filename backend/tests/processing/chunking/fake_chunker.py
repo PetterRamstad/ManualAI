@@ -1,3 +1,4 @@
+from app.extraction.models import ExtractionResult
 from app.processing.chunking import (
     DocumentChunk,
     SimpleChunkerConfiguration,
@@ -16,19 +17,25 @@ class FakeChunker:
         self._chunks = chunks
         self._exception = exception
         self._configuration = (
-            configuration
-            if configuration is not None
-            else SimpleChunkerConfiguration()
+            configuration if configuration is not None else SimpleChunkerConfiguration()
         )
+
+        self.calls: list[ExtractionResult] = []
 
     @property
     def configuration(self) -> SimpleChunkerConfiguration:
         return self._configuration
 
+    @property
+    def call_count(self) -> int:
+        return len(self.calls)
+
     def chunk(
         self,
-        extraction,
+        extraction: ExtractionResult,
     ) -> tuple[DocumentChunk, ...]:
+        self.calls.append(extraction)
+
         if self._exception is not None:
             raise self._exception
 

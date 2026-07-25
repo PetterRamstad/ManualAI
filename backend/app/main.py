@@ -17,6 +17,8 @@ from app.core.logging import configure_logging
 from app.db.init_db import init_db
 from app.db.session import SessionLocal
 from app.extraction.pdfplumber_extractor import PdfPlumberExtractor
+from app.processing.chunking.configuration import SimpleChunkerConfiguration
+from app.processing.chunking.simple_chunker import SimpleChunker
 from app.processing.default_document_processor import (
     DefaultDocumentProcessor,
 )
@@ -36,8 +38,13 @@ def create_processing_runtime() -> ProcessingRuntime:
         max_workers=settings.background_worker_count,
     )
 
+    chunker = SimpleChunker(
+        configuration=SimpleChunkerConfiguration(),
+    )
+
     document_processor = DefaultDocumentProcessor(
         extractor=PdfPlumberExtractor(),
+        chunker=chunker,
     )
 
     processing_orchestrator = ProcessingOrchestrator(

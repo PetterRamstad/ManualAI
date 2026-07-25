@@ -1,6 +1,5 @@
-from PIL.Image import Image
-
 from app.processing.ocr import TesseractEngineConfiguration
+from PIL.Image import Image
 
 
 class FakeTesseractEngine:

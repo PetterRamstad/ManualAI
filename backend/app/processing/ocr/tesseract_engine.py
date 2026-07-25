@@ -1,10 +1,10 @@
 from dataclasses import dataclass
 from pathlib import Path
 
-from app.processing.ocr.ocr_engine import OCREngine
-
 import pytesseract
 from PIL import Image
+
+from app.processing.ocr.ocr_engine import OCREngine
 
 
 @dataclass(frozen=True)

@@ -1,15 +1,13 @@
 from dataclasses import FrozenInstanceError
 
 import pytest
-
-from app.processing.chunking import (
-    DocumentChunk,
-    SimpleChunker,
-    SimpleChunkerConfiguration,
-)
 from app.extraction import (
     ExtractionPage,
     ExtractionResult,
+)
+from app.processing.chunking import (
+    SimpleChunker,
+    SimpleChunkerConfiguration,
 )
 
 
@@ -28,10 +26,7 @@ def create_extraction_result(
 
 
 def create_text(length: int) -> str:
-    return "".join(
-        chr(ord("A") + (i % 26))
-        for i in range(length)
-    )
+    return "".join(chr(ord("A") + (i % 26)) for i in range(length))
 
 
 # ------------------------------------------------------------------
@@ -338,10 +333,7 @@ def test_every_character_is_present() -> None:
 
     result = chunker.chunk(extraction)
 
-    reconstructed = "".join(
-        chunk.text
-        for chunk in result
-    )
+    reconstructed = "".join(chunk.text for chunk in result)
 
     assert reconstructed == original
 
@@ -360,10 +352,7 @@ def test_chunks_are_returned_in_order() -> None:
 
     result = chunker.chunk(extraction)
 
-    offsets = [
-        chunk.start_offset
-        for chunk in result
-    ]
+    offsets = [chunk.start_offset for chunk in result]
 
     assert offsets == sorted(offsets)
 
@@ -382,9 +371,14 @@ def test_offsets_are_monotonic() -> None:
 
     result = chunker.chunk(extraction)
 
-    for previous, current in zip(result, result[1:]):
+    for previous, current in zip(
+        result,
+        result[1:],
+        strict=False,
+    ):
         assert current.start_offset >= previous.start_offset
         assert current.end_offset >= previous.end_offset
+
 
 def test_chunk_page_numbers_include_all_pages() -> None:
     configuration = SimpleChunkerConfiguration(

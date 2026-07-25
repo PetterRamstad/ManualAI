@@ -1,9 +1,9 @@
 from .errors import PDFExtractionError
+from .extractor import PDFExtractor
 from .models import (
     ExtractionPage,
     ExtractionResult,
 )
-from .extractor import PDFExtractor
 from .pdfplumber_extractor import PdfPlumberExtractor
 
 __all__ = [

@@ -54,9 +54,7 @@ class PyMuPDFRenderer(PDFRenderer):
             return tuple(pages)
 
         except Exception as exc:
-            raise PDFRenderingError(
-                f"Failed to render PDF '{pdf_path}'."
-            ) from exc
+            raise PDFRenderingError(f"Failed to render PDF '{pdf_path}'.") from exc
 
     def _render_page(
         self,

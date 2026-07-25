@@ -19,6 +19,7 @@ from sqlalchemy import select
 from sqlalchemy.orm import Session, sessionmaker
 from starlette.datastructures import Headers
 from tests.helpers.background import FakeBackgroundTaskRunner
+from tests.processing.chunking.fake_chunker import FakeChunker
 
 
 def create_processing_runtime(
@@ -27,6 +28,7 @@ def create_processing_runtime(
 ) -> ProcessingRuntime:
     document_processor = DefaultDocumentProcessor(
         extractor=PdfPlumberExtractor(),
+        chunker=FakeChunker(),
     )
 
     orchestrator = ProcessingOrchestrator(
