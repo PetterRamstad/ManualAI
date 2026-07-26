@@ -9,7 +9,7 @@ from app.extraction.models import (
 )
 from app.models.manual import Manual
 from app.processing.default_document_processor import (
-    DefaultDocumentProcessor,
+    ManualProcessingPipeline,
 )
 from sqlalchemy.orm import Session
 from tests.processing.chunking.fake_chunker import FakeChunker
@@ -53,15 +53,15 @@ def db() -> Mock:
 def processor(
     extractor: Mock,
     chunker: FakeChunker,
-) -> DefaultDocumentProcessor:
-    return DefaultDocumentProcessor(
+) -> ManualProcessingPipeline:
+    return ManualProcessingPipeline(
         extractor=extractor,
         chunker=chunker,
     )
 
 
 def test_process_extracts_pdf(
-    processor: DefaultDocumentProcessor,
+    processor: ManualProcessingPipeline,
     extractor: Mock,
     db: Mock,
     manual: Manual,
@@ -83,32 +83,40 @@ def test_process_extracts_pdf(
 
 
 def test_process_persists_extraction(
-    processor: DefaultDocumentProcessor,
+    processor: ManualProcessingPipeline,
     extractor: Mock,
     db: Mock,
     manual: Manual,
     extraction_result: ExtractionResult,
 ) -> None:
     extractor.extract.return_value = extraction_result
+    with (
+        patch(
+            "app.processing.default_document_processor.ExtractionPersistenceService"
+        ) as extraction_cls,
+        patch(
+            "app.processing.default_document_processor.ChunkPersistenceService"
+        ) as chunk_cls,
+    ):
+        extraction = extraction_cls.return_value
+        chunk = chunk_cls.return_value
 
-    with patch(
-        "app.processing.default_document_processor.ExtractionPersistenceService"
-    ) as persistence_cls:
-        persistence = persistence_cls.return_value
+        extracted_document = Mock()
+        extraction.replace.return_value = extracted_document
 
         processor.process(
             db=db,
             manual=manual,
         )
 
-    persistence.replace.assert_called_once_with(
+    extraction.replace.assert_called_once_with(
         manual=manual,
         extraction=extraction_result,
     )
 
 
 def test_process_returns_none(
-    processor: DefaultDocumentProcessor,
+    processor: ManualProcessingPipeline,
     extractor: Mock,
     db: Mock,
     manual: Manual,
@@ -128,7 +136,7 @@ def test_process_returns_none(
 
 
 def test_process_propagates_extraction_error(
-    processor: DefaultDocumentProcessor,
+    processor: ManualProcessingPipeline,
     extractor: Mock,
     db: Mock,
     manual: Manual,
@@ -150,7 +158,7 @@ def test_process_propagates_extraction_error(
 
 
 def test_process_propagates_persistence_error(
-    processor: DefaultDocumentProcessor,
+    processor: ManualProcessingPipeline,
     extractor: Mock,
     db: Mock,
     manual: Manual,
@@ -172,18 +180,21 @@ def test_process_propagates_persistence_error(
 
 
 def test_process_calls_services_once(
-    processor: DefaultDocumentProcessor,
+    processor: ManualProcessingPipeline,
     extractor: Mock,
     db: Mock,
     manual: Manual,
     extraction_result: ExtractionResult,
 ) -> None:
     extractor.extract.return_value = extraction_result
-
     with patch(
         "app.processing.default_document_processor.ExtractionPersistenceService"
-    ) as persistence_cls:
-        persistence = persistence_cls.return_value
+    ) as extraction_cls, patch(
+        "app.processing.default_document_processor.ChunkPersistenceService"
+    ) as chunk_cls:
+
+        extraction_persistence = extraction_cls.return_value
+        chunk_persistence = chunk_cls.return_value
 
         processor.process(
             db=db,
@@ -191,11 +202,12 @@ def test_process_calls_services_once(
         )
 
     assert extractor.extract.call_count == 1
-    assert persistence.replace.call_count == 1
+    assert extraction_persistence.replace.call_count == 1
+    assert chunk_persistence.replace.call_count == 1
 
 
 def test_process_calls_chunker(
-    processor: DefaultDocumentProcessor,
+    processor: ManualProcessingPipeline,
     extractor: Mock,
     chunker: FakeChunker,
     db: Mock,
@@ -225,7 +237,7 @@ def test_process_propagates_chunking_error(
 
     chunker = FakeChunker(exception=RuntimeError("Chunking failed."))
 
-    processor = DefaultDocumentProcessor(
+    processor = ManualProcessingPipeline(
         extractor=extractor,
         chunker=chunker,
     )

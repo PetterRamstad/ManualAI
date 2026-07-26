@@ -30,6 +30,10 @@ class FakeChunker:
     def call_count(self) -> int:
         return len(self.calls)
 
+    @property
+    def chunks(self) -> tuple[DocumentChunk, ...]:
+        return self._chunks
+
     def chunk(
         self,
         extraction: ExtractionResult,
