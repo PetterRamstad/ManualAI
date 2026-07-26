@@ -10,7 +10,7 @@ from app.models.processing_job import (
     ProcessingStatus,
 )
 from app.processing.default_document_processor import (
-    DefaultDocumentProcessor,
+    ManualProcessingPipeline,
 )
 from app.processing.orchestrator import ProcessingOrchestrator
 from app.processing.runtime import ProcessingRuntime
@@ -26,7 +26,7 @@ def create_processing_runtime(
     testing_session_local: sessionmaker[Session],
     task_runner: FakeBackgroundTaskRunner,
 ) -> ProcessingRuntime:
-    document_processor = DefaultDocumentProcessor(
+    document_processor = ManualProcessingPipeline(
         extractor=PdfPlumberExtractor(),
         chunker=FakeChunker(),
     )

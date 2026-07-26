@@ -8,7 +8,7 @@ from app.db.session import get_db
 from app.extraction.pdfplumber_extractor import PdfPlumberExtractor
 from app.main import create_app
 from app.processing.default_document_processor import (
-    DefaultDocumentProcessor,
+    ManualProcessingPipeline,
 )
 from app.processing.orchestrator import ProcessingOrchestrator
 from app.processing.recovery import ProcessingRecoveryService
@@ -91,7 +91,7 @@ def test_processing_runtime(
     testing_session_local: sessionmaker[Session],
     fake_task_runner: FakeBackgroundTaskRunner,
 ) -> ProcessingRuntime:
-    document_processor = DefaultDocumentProcessor(
+    document_processor = ManualProcessingPipeline(
         extractor=PdfPlumberExtractor(),
         chunker=FakeChunker(),
     )

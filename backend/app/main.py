@@ -16,11 +16,8 @@ from app.core.config import get_settings
 from app.core.logging import configure_logging
 from app.db.init_db import init_db
 from app.db.session import SessionLocal
-from app.extraction.pdfplumber_extractor import PdfPlumberExtractor
-from app.processing.chunking.configuration import SimpleChunkerConfiguration
-from app.processing.chunking.simple_chunker import SimpleChunker
-from app.processing.default_document_processor import (
-    DefaultDocumentProcessor,
+from app.processing.factory import (
+    ProcessingPipelineFactory,
 )
 from app.processing.orchestrator import ProcessingOrchestrator
 from app.processing.recovery import ProcessingRecoveryService
@@ -38,25 +35,21 @@ def create_processing_runtime() -> ProcessingRuntime:
         max_workers=settings.background_worker_count,
     )
 
-    chunker = SimpleChunker(
-        configuration=SimpleChunkerConfiguration(),
-    )
-
-    document_processor = DefaultDocumentProcessor(
-        extractor=PdfPlumberExtractor(),
-        chunker=chunker,
+    factory = (
+        ProcessingPipelineFactory()
     )
 
     processing_orchestrator = ProcessingOrchestrator(
         session_factory=SessionLocal,
-        document_processor=document_processor,
+        document_processor=(
+            factory.create_document_processor()
+        ),
     )
 
     return ProcessingRuntime(
         task_runner=task_runner,
         orchestrator=processing_orchestrator,
     )
-
 
 def create_app(
     initialize_database: Callable[[], None] = init_db,
