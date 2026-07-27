@@ -4,10 +4,11 @@ from sqlalchemy import ForeignKey, Integer, Text, UniqueConstraint
 from sqlalchemy.orm import Mapped, mapped_column, relationship
 
 from app.db.base import Base
-from app.processing.chunking import DocumentChunk
+from app.processing.chunking.models import DocumentChunk
 
 if TYPE_CHECKING:
     from app.models.extracted_document import ExtractedDocument
+    from app.models.stored_embedding import StoredEmbedding
 
 
 class StoredChunk(Base):
@@ -33,6 +34,11 @@ class StoredChunk(Base):
         ),
         nullable=False,
         index=True,
+    )
+
+    embeddings: Mapped[list["StoredEmbedding"]] = relationship(
+        back_populates="stored_chunk",
+        cascade="all, delete-orphan",
     )
 
     chunk_id: Mapped[int] = mapped_column(

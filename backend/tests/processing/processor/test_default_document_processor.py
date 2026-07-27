@@ -45,6 +45,11 @@ def chunker() -> FakeChunker:
 
 
 @pytest.fixture
+def embedding_engine() -> Mock:
+    return Mock()
+
+
+@pytest.fixture
 def db() -> Mock:
     return Mock(spec=Session)
 
@@ -53,10 +58,12 @@ def db() -> Mock:
 def processor(
     extractor: Mock,
     chunker: FakeChunker,
+    embedding_engine: Mock,
 ) -> ManualProcessingPipeline:
     return ManualProcessingPipeline(
         extractor=extractor,
         chunker=chunker,
+        embedding_engine=embedding_engine,
     )
 
 
@@ -69,8 +76,13 @@ def test_process_extracts_pdf(
 ) -> None:
     extractor.extract.return_value = extraction_result
 
-    with patch(
-        "app.processing.default_document_processor.ExtractionPersistenceService"
+    with (
+        patch(
+            "app.processing.default_document_processor.ExtractionPersistenceService"
+        ),
+        patch(
+            "app.processing.default_document_processor.EmbeddingPersistenceService"
+        ),
     ):
         processor.process(
             db=db,
@@ -90,16 +102,19 @@ def test_process_persists_extraction(
     extraction_result: ExtractionResult,
 ) -> None:
     extractor.extract.return_value = extraction_result
+
     with (
         patch(
             "app.processing.default_document_processor.ExtractionPersistenceService"
         ) as extraction_cls,
         patch(
             "app.processing.default_document_processor.ChunkPersistenceService"
-        ) as chunk_cls,
+        ),
+        patch(
+            "app.processing.default_document_processor.EmbeddingPersistenceService"
+        ),
     ):
         extraction = extraction_cls.return_value
-        chunk = chunk_cls.return_value
 
         extracted_document = Mock()
         extraction.replace.return_value = extracted_document
@@ -124,8 +139,16 @@ def test_process_returns_none(
 ) -> None:
     extractor.extract.return_value = extraction_result
 
-    with patch(
-        "app.processing.default_document_processor.ExtractionPersistenceService"
+    with (
+        patch(
+            "app.processing.default_document_processor.ExtractionPersistenceService"
+        ),
+        patch(
+            "app.processing.default_document_processor.ChunkPersistenceService"
+        ),
+        patch(
+            "app.processing.default_document_processor.EmbeddingPersistenceService"
+        ),
     ):
         result = processor.process(
             db=db,
@@ -182,19 +205,33 @@ def test_process_propagates_persistence_error(
 def test_process_calls_services_once(
     processor: ManualProcessingPipeline,
     extractor: Mock,
+    embedding_engine: Mock,
     db: Mock,
     manual: Manual,
     extraction_result: ExtractionResult,
 ) -> None:
     extractor.extract.return_value = extraction_result
-    with patch(
-        "app.processing.default_document_processor.ExtractionPersistenceService"
-    ) as extraction_cls, patch(
-        "app.processing.default_document_processor.ChunkPersistenceService"
-    ) as chunk_cls:
+    embedding_engine.embed.return_value = ()
 
+    with (
+        patch(
+            "app.processing.default_document_processor.ExtractionPersistenceService"
+        ) as extraction_cls,
+        patch(
+            "app.processing.default_document_processor.ChunkPersistenceService"
+        ) as chunk_cls,
+        patch(
+            "app.processing.default_document_processor.EmbeddingPersistenceService"
+        ) as embedding_cls,
+    ):
         extraction_persistence = extraction_cls.return_value
         chunk_persistence = chunk_cls.return_value
+        embedding_persistence = embedding_cls.return_value
+
+        extracted_document = Mock()
+        extraction_persistence.replace.return_value = extracted_document
+
+        chunk_persistence.replace.return_value = []
 
         processor.process(
             db=db,
@@ -204,20 +241,32 @@ def test_process_calls_services_once(
     assert extractor.extract.call_count == 1
     assert extraction_persistence.replace.call_count == 1
     assert chunk_persistence.replace.call_count == 1
+    assert embedding_engine.embed.call_count == 1
+    assert embedding_persistence.replace.call_count == 1
 
 
 def test_process_calls_chunker(
     processor: ManualProcessingPipeline,
     extractor: Mock,
     chunker: FakeChunker,
+    embedding_engine: Mock,
     db: Mock,
     manual: Manual,
     extraction_result: ExtractionResult,
 ) -> None:
     extractor.extract.return_value = extraction_result
+    embedding_engine.embed.return_value = ()
 
-    with patch(
-        "app.processing.default_document_processor.ExtractionPersistenceService"
+    with (
+        patch(
+            "app.processing.default_document_processor.ExtractionPersistenceService"
+        ),
+        patch(
+            "app.processing.default_document_processor.ChunkPersistenceService"
+        ),
+        patch(
+            "app.processing.default_document_processor.EmbeddingPersistenceService"
+        ),
     ):
         processor.process(
             db=db,
@@ -227,25 +276,71 @@ def test_process_calls_chunker(
     assert chunker.calls == [extraction_result]
 
 
-def test_process_propagates_chunking_error(
+def test_process_calls_embedding_engine(
+    processor: ManualProcessingPipeline,
     extractor: Mock,
+    chunker: FakeChunker,
+    embedding_engine: Mock,
     db: Mock,
     manual: Manual,
     extraction_result: ExtractionResult,
 ) -> None:
     extractor.extract.return_value = extraction_result
+    embedding_engine.embed.return_value = ()
 
-    chunker = FakeChunker(exception=RuntimeError("Chunking failed."))
+    with (
+        patch(
+            "app.processing.default_document_processor.ExtractionPersistenceService"
+        ) as extraction_cls,
+        patch(
+            "app.processing.default_document_processor.ChunkPersistenceService"
+        ) as chunk_cls,
+        patch(
+            "app.processing.default_document_processor.EmbeddingPersistenceService"
+        ),
+    ):
+        extracted_document = Mock()
+        extraction_cls.return_value.replace.return_value = extracted_document
+
+        stored_chunks = []
+        chunk_cls.return_value.replace.return_value = stored_chunks
+
+        processor.process(
+            db=db,
+            manual=manual,
+        )
+
+    embedding_engine.embed.assert_called_once_with(
+        tuple(chunker.chunks),
+    )
+
+
+def test_process_propagates_chunking_error(
+    extractor: Mock,
+    db: Mock,
+    manual: Manual,
+    extraction_result: ExtractionResult,
+    embedding_engine: Mock,
+) -> None:
+    extractor.extract.return_value = extraction_result
+
+    chunker = FakeChunker(
+        exception=RuntimeError("Chunking failed."),
+    )
 
     processor = ManualProcessingPipeline(
         extractor=extractor,
         chunker=chunker,
+        embedding_engine=embedding_engine,
     )
 
     with patch(
         "app.processing.default_document_processor.ExtractionPersistenceService"
     ):
-        with pytest.raises(RuntimeError, match="Chunking failed."):
+        with pytest.raises(
+            RuntimeError,
+            match="Chunking failed.",
+        ):
             processor.process(
                 db=db,
                 manual=manual,

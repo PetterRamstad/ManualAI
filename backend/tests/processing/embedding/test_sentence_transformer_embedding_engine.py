@@ -109,12 +109,12 @@ def test_embed_returns_embeddings() -> None:
         DocumentEmbedding(
             chunk_id=1,
             model_name=engine.configuration.model_name,
-            vector=(1.0, 2.0, 3.0),
+            values=(1.0, 2.0, 3.0),
         ),
         DocumentEmbedding(
             chunk_id=2,
             model_name=engine.configuration.model_name,
-            vector=(4.0, 5.0, 6.0),
+            values=(4.0, 5.0, 6.0),
         ),
     )
 
@@ -189,7 +189,7 @@ def test_calls_encode_with_configuration() -> None:
         )
 
     fake_model.encode.assert_called_once_with(
-        ["Hello"],
+        ("Hello",),
         batch_size=16,
         normalize_embeddings=False,
         convert_to_numpy=False,
@@ -263,3 +263,27 @@ def test_embedding_contains_configuration_model_name() -> None:
         embedding = engine.embed((create_chunk(),))[0]
 
     assert embedding.model_name == "my-model"
+
+
+def test_embedding_vectors_are_tuples() -> None:
+    fake_model = MagicMock()
+    fake_model.encode.return_value = [
+        [1.0, 2.0, 3.0],
+    ]
+    with patch(
+        "app.processing.embedding.sentence_transformer_embedding_engine.SentenceTransformer",
+        return_value=fake_model,
+    ):
+        engine = SentenceTransformerEmbeddingEngine()
+
+        embedding = engine.embed((create_chunk(),))[0]
+
+    assert isinstance(
+        embedding.values,
+        tuple,
+    )
+    assert embedding.values == (
+        1.0,
+        2.0,
+        3.0,
+    )

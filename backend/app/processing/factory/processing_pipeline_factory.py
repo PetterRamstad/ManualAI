@@ -9,6 +9,10 @@ from app.processing.default_document_processor import (
 from app.processing.document_processor import (
     DocumentProcessor,
 )
+from app.processing.embedding import (
+    SentenceTransformerConfiguration,
+    SentenceTransformerEmbeddingEngine,
+)
 
 
 class ProcessingPipelineFactory:
@@ -26,7 +30,12 @@ class ProcessingPipelineFactory:
             configuration=SimpleChunkerConfiguration(),
         )
 
+        embedding_engine = SentenceTransformerEmbeddingEngine(
+            configuration=SentenceTransformerConfiguration(),
+        )
+
         return ManualProcessingPipeline(
             extractor=PdfPlumberExtractor(),
             chunker=chunker,
+            embedding_engine=embedding_engine,
         )

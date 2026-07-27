@@ -35,21 +35,18 @@ def create_processing_runtime() -> ProcessingRuntime:
         max_workers=settings.background_worker_count,
     )
 
-    factory = (
-        ProcessingPipelineFactory()
-    )
+    factory = ProcessingPipelineFactory()
 
     processing_orchestrator = ProcessingOrchestrator(
         session_factory=SessionLocal,
-        document_processor=(
-            factory.create_document_processor()
-        ),
+        document_processor=(factory.create_document_processor()),
     )
 
     return ProcessingRuntime(
         task_runner=task_runner,
         orchestrator=processing_orchestrator,
     )
+
 
 def create_app(
     initialize_database: Callable[[], None] = init_db,

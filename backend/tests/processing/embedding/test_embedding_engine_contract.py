@@ -27,7 +27,7 @@ def create_embedding(
     return DocumentEmbedding(
         chunk_id=chunk.chunk_id,
         model_name="test-model",
-        vector=(0.1, 0.2, 0.3),
+        values=(0.1, 0.2, 0.3),
     )
 
 

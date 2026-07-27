@@ -7,4 +7,4 @@ class DocumentEmbedding:
 
     chunk_id: int
     model_name: str
-    vector: tuple[float, ...]
+    values: tuple[float, ...]
