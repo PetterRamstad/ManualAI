@@ -1,3 +1,4 @@
+from collections.abc import Sequence
 from typing import Protocol
 
 from app.processing.chunking import DocumentChunk
@@ -15,6 +16,6 @@ class EmbeddingEngine(Protocol):
 
     def embed(
         self,
-        chunks: tuple[DocumentChunk, ...],
+        chunks: Sequence[DocumentChunk],
     ) -> tuple[DocumentEmbedding, ...]:
         """Generate embeddings for the supplied document chunks."""

@@ -56,7 +56,7 @@ class SentenceTransformerEmbeddingEngine(EmbeddingEngine):
         if not chunks:
             return ()
 
-        texts = [chunk.text for chunk in chunks]
+        texts = tuple(chunk.text for chunk in chunks)
 
         try:
             vectors = self.model.encode(
@@ -73,7 +73,7 @@ class SentenceTransformerEmbeddingEngine(EmbeddingEngine):
             DocumentEmbedding(
                 chunk_id=chunk.chunk_id,
                 model_name=self._configuration.model_name,
-                vector=tuple(float(v) for v in vector),
+                values=tuple(float(v) for v in vector),
             )
             for chunk, vector in zip(chunks, vectors, strict=True)
         )

@@ -19,6 +19,8 @@ from sqlalchemy.orm import Session, sessionmaker
 from tests.helpers.background import FakeBackgroundTaskRunner
 from tests.processing.chunking.fake_chunker import FakeChunker
 
+from tests.processing.embedding.fake_embedding_engine import FakeEmbeddingEngine
+
 
 @pytest.fixture
 def test_processing_recovery_service(
@@ -94,6 +96,7 @@ def test_processing_runtime(
     document_processor = ManualProcessingPipeline(
         extractor=PdfPlumberExtractor(),
         chunker=FakeChunker(),
+        embedding_engine=FakeEmbeddingEngine()
     )
 
     processing_orchestrator = ProcessingOrchestrator(
