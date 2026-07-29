@@ -77,12 +77,8 @@ def test_process_extracts_pdf(
     extractor.extract.return_value = extraction_result
 
     with (
-        patch(
-            "app.processing.default_document_processor.ExtractionPersistenceService"
-        ),
-        patch(
-            "app.processing.default_document_processor.EmbeddingPersistenceService"
-        ),
+        patch("app.processing.default_document_processor.ExtractionPersistenceService"),
+        patch("app.processing.default_document_processor.EmbeddingPersistenceService"),
     ):
         processor.process(
             db=db,
@@ -107,12 +103,8 @@ def test_process_persists_extraction(
         patch(
             "app.processing.default_document_processor.ExtractionPersistenceService"
         ) as extraction_cls,
-        patch(
-            "app.processing.default_document_processor.ChunkPersistenceService"
-        ),
-        patch(
-            "app.processing.default_document_processor.EmbeddingPersistenceService"
-        ),
+        patch("app.processing.default_document_processor.ChunkPersistenceService"),
+        patch("app.processing.default_document_processor.EmbeddingPersistenceService"),
     ):
         extraction = extraction_cls.return_value
 
@@ -140,15 +132,9 @@ def test_process_returns_none(
     extractor.extract.return_value = extraction_result
 
     with (
-        patch(
-            "app.processing.default_document_processor.ExtractionPersistenceService"
-        ),
-        patch(
-            "app.processing.default_document_processor.ChunkPersistenceService"
-        ),
-        patch(
-            "app.processing.default_document_processor.EmbeddingPersistenceService"
-        ),
+        patch("app.processing.default_document_processor.ExtractionPersistenceService"),
+        patch("app.processing.default_document_processor.ChunkPersistenceService"),
+        patch("app.processing.default_document_processor.EmbeddingPersistenceService"),
     ):
         result = processor.process(
             db=db,
@@ -258,15 +244,9 @@ def test_process_calls_chunker(
     embedding_engine.embed.return_value = ()
 
     with (
-        patch(
-            "app.processing.default_document_processor.ExtractionPersistenceService"
-        ),
-        patch(
-            "app.processing.default_document_processor.ChunkPersistenceService"
-        ),
-        patch(
-            "app.processing.default_document_processor.EmbeddingPersistenceService"
-        ),
+        patch("app.processing.default_document_processor.ExtractionPersistenceService"),
+        patch("app.processing.default_document_processor.ChunkPersistenceService"),
+        patch("app.processing.default_document_processor.EmbeddingPersistenceService"),
     ):
         processor.process(
             db=db,
@@ -295,9 +275,7 @@ def test_process_calls_embedding_engine(
         patch(
             "app.processing.default_document_processor.ChunkPersistenceService"
         ) as chunk_cls,
-        patch(
-            "app.processing.default_document_processor.EmbeddingPersistenceService"
-        ),
+        patch("app.processing.default_document_processor.EmbeddingPersistenceService"),
     ):
         extracted_document = Mock()
         extraction_cls.return_value.replace.return_value = extracted_document

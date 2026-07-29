@@ -108,10 +108,10 @@ def test_create_persists_embeddings(db_session):
     assert len(stored_embeddings) == 2
 
     assert stored_embeddings[0].model_name == "test-model"
-    assert stored_embeddings[0].vector == [1.0, 2.0]
+    assert stored_embeddings[0].values == [1.0, 2.0]
 
     assert stored_embeddings[1].model_name == "test-model"
-    assert stored_embeddings[1].vector == [3.0, 4.0]
+    assert stored_embeddings[1].values == [3.0, 4.0]
 
 
 def test_replace_removes_existing_embeddings(db_session):
@@ -142,12 +142,12 @@ def test_replace_removes_existing_embeddings(db_session):
     db_session.flush()
 
     assert len(stored_chunks[0].embeddings) == 1
-    assert stored_chunks[0].embeddings[0].vector == [9.0]
+    assert stored_chunks[0].embeddings[0].values == [9.0]
 
     assert stored_chunks[1].embeddings == []
 
 
-def test_vectors_are_serialized(db_session):
+def test_values_are_serialized(db_session):
     document = create_extracted_document(db_session)
 
     stored_chunks = create_stored_chunks(
@@ -175,7 +175,7 @@ def test_vectors_are_serialized(db_session):
 
     stored = stored_chunks[0].embeddings[0]
 
-    assert stored.vector == [
+    assert stored.values == [
         0.1,
         0.2,
         0.3,

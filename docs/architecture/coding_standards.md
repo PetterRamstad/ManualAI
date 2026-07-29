@@ -480,7 +480,7 @@ Do not log:
 
 - Every function call.
 - Large objects.
-- Embedding vectors.
+- Embedding values.
 - Raw document contents.
 
 Logs should help diagnose failures without exposing unnecessary data.

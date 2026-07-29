@@ -27,7 +27,7 @@ def upgrade() -> None:
         sa.Column("id", sa.Integer(), nullable=False),
         sa.Column("stored_chunk_id", sa.Integer(), nullable=False),
         sa.Column("model_name", sa.String(), nullable=False),
-        sa.Column("vector", sa.JSON(), nullable=False),
+        sa.Column("values", sa.JSON(), nullable=False),
         sa.ForeignKeyConstraint(
             ["stored_chunk_id"], ["stored_chunks.id"], ondelete="CASCADE"
         ),
