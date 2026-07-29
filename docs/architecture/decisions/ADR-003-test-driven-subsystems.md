@@ -239,7 +239,7 @@ Current examples include:
 Future subsystems should follow the same lifecycle, including:
 
 - Persistence
-- Vector Storage
+- Value Storage
 - Retrieval
 - Reranking
 - LLM Integration

@@ -265,7 +265,7 @@ def test_embedding_contains_configuration_model_name() -> None:
     assert embedding.model_name == "my-model"
 
 
-def test_embedding_vectors_are_tuples() -> None:
+def test_embedding_values_are_tuples() -> None:
     fake_model = MagicMock()
     fake_model.encode.return_value = [
         [1.0, 2.0, 3.0],

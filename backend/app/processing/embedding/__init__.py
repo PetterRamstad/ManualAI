@@ -6,6 +6,8 @@ from .exceptions import (
     EmbeddingModelLoadError,
 )
 from .models import DocumentEmbedding
+from .query_embedding import QueryEmbedding
+from .query_embedding_engine import QueryEmbeddingEngine
 from .sentence_transformer_embedding_engine import (
     SentenceTransformerEmbeddingEngine,
 )
@@ -18,4 +20,6 @@ __all__ = [
     "EmbeddingModelLoadError",
     "SentenceTransformerConfiguration",
     "SentenceTransformerEmbeddingEngine",
+    "QueryEmbedding",
+    "QueryEmbeddingEngine",
 ]

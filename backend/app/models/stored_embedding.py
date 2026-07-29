@@ -33,7 +33,7 @@ class StoredEmbedding(Base):
         nullable=False,
     )
 
-    vector: Mapped[list[float]] = mapped_column(
+    values: Mapped[list[float]] = mapped_column(
         JSON,
         nullable=False,
     )
@@ -51,12 +51,12 @@ class StoredEmbedding(Base):
         return cls(
             stored_chunk=stored_chunk,
             model_name=embedding.model_name,
-            vector=[float(value) for value in embedding.values],
+            values=[float(value) for value in embedding.values],
         )
 
     def to_document_embedding(self) -> DocumentEmbedding:
         return DocumentEmbedding(
             chunk_id=self.stored_chunk.chunk_id,
             model_name=self.model_name,
-            values=tuple(float(value) for value in self.vector),
+            values=tuple(float(value) for value in self.values),
         )

@@ -37,7 +37,7 @@ For example, an `Embedding` could contain:
 - page numbers
 - offsets
 - metadata
-- embedding vector
+- embedding value
 
 Although this may appear convenient, it introduces duplicated information, multiple sources of truth, increased memory usage, and tighter coupling between processing stages.
 
@@ -77,7 +77,7 @@ Embedding
 
 chunk_id
 model_name
-vector
+value
 ```
 
 The embedding does not duplicate:
@@ -145,7 +145,7 @@ Embedding
 
 Owns:
 
-- embedding vector
+- embedding value
 - embedding model information
 
 Each artifact is responsible only for its own output.
@@ -193,7 +193,7 @@ text
 page_numbers
 offsets
 metadata
-vector
+value
 ```
 
 ### Advantages
@@ -283,7 +283,7 @@ Different artifacts can be stored independently.
 For example:
 
 - chunks in a relational database
-- embeddings in a vector store
+- embeddings in a value store
 
 without unnecessary duplication.
 
@@ -346,7 +346,7 @@ Embedding
 
 chunk_id
 model_name
-vector
+value
 ```
 
 ---
@@ -362,7 +362,7 @@ page_numbers
 start_offset
 end_offset
 model_name
-vector
+value
 ```
 
 The embedding duplicates information already owned by `DocumentChunk`.

@@ -240,7 +240,7 @@ ADRs explain **why** architectural decisions were made.
 | ADR-009 | Public API Boundaries | Accepted |
 | ADR-010 | Processing Pipeline Orchestration | Accepted |
 | ADR-011 | Persistence Separation | Proposed |
-| ADR-012 | Vector Storage Architecture | Proposed |
+| ADR-012 | Value Storage Architecture | Proposed |
 | ADR-013 | Retrieval Architecture | Proposed |
 | ADR-014 | Reranking Architecture | Proposed |
 | ADR-015 | LLM Integration Architecture | Proposed |

@@ -40,7 +40,7 @@ Embedding
 Embedding Repository
     │
     ▼
-Vector Store
+Value Store
     │
     ▼
 SearchResult
@@ -91,7 +91,7 @@ Examples:
 | OCR | Convert images into text |
 | Extraction | Extract structured document content |
 | Chunking | Split extracted text into chunks |
-| Embedding | Convert chunks into semantic vectors |
+| Embedding | Convert chunks into semantic values |
 
 Future subsystems should follow the same principle.
 
@@ -123,7 +123,7 @@ end_offset
 ```text
 chunk_id
 model_name
-vector
+value
 ```
 
 The `Embedding` object should **not** duplicate:
@@ -451,7 +451,7 @@ Future processing stages should extend the pipeline without modifying existing s
 Planned stages include:
 
 1. Embedding Persistence
-2. Vector Store
+2. Value Store
 3. Retrieval
 4. Reranking
 5. LLM Integration

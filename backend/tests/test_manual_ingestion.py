@@ -20,7 +20,6 @@ from sqlalchemy.orm import Session, sessionmaker
 from starlette.datastructures import Headers
 from tests.helpers.background import FakeBackgroundTaskRunner
 from tests.processing.chunking.fake_chunker import FakeChunker
-
 from tests.processing.embedding.fake_embedding_engine import FakeEmbeddingEngine
 
 
@@ -31,7 +30,7 @@ def create_processing_runtime(
     document_processor = ManualProcessingPipeline(
         extractor=PdfPlumberExtractor(),
         chunker=FakeChunker(),
-        embedding_engine=FakeEmbeddingEngine()
+        embedding_engine=FakeEmbeddingEngine(),
     )
 
     orchestrator = ProcessingOrchestrator(

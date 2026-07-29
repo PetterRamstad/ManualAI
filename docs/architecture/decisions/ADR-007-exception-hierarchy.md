@@ -306,7 +306,7 @@ Examples include:
 - Embedding
 - Retrieval
 - Persistence
-- Vector Storage
+- Value Storage
 
 Each subsystem should expose one base exception and any additional exceptions required by its domain.
 
