@@ -1,25 +1,10 @@
 import pytest
-from app.processing.chunking import DocumentChunk
 from app.retrieval import (
     RetrieverConfiguration,
     SimilaritySearchResult,
 )
+from tests.factories import create_similarity_search_result
 from tests.retrieval.fake_retriever import FakeRetriever
-
-
-def create_similarity_search_result() -> SimilaritySearchResult:
-    chunk = DocumentChunk(
-        chunk_id=0,
-        page_numbers=(1,),
-        start_offset=0,
-        end_offset=13,
-        text="Sample chunk.",
-    )
-
-    return SimilaritySearchResult(
-        chunk=chunk,
-        similarity_score=0.85,
-    )
 
 
 def test_configuration_is_exposed() -> None:
