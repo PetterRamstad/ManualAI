@@ -6,6 +6,8 @@ from app.processing.ocr.ocr_engine import OCREngine
 from app.processing.ocr.ocr_extractor import OCRExtractor
 from app.rendering.pdf_renderer import PDFRenderer
 
+from .tesseract_engine import TesseractEngineConfiguration
+
 
 class TesseractOCRExtractor(OCRExtractor):
     """Extract text from scanned PDF documents using Tesseract."""
@@ -19,7 +21,7 @@ class TesseractOCRExtractor(OCRExtractor):
         self._engine = engine
 
     @property
-    def configuration(self):
+    def configuration(self) -> TesseractEngineConfiguration:
         return self._engine.configuration
 
     def extract(

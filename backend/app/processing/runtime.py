@@ -16,6 +16,14 @@ class ProcessingRuntime:
         self._task_runner = task_runner
         self._orchestrator = orchestrator
 
+    @property
+    def task_runner(self) -> BackgroundTaskRunner:
+        return self._task_runner
+
+    @property
+    def orchestrator(self) -> ProcessingOrchestrator:
+        return self._orchestrator
+
     def submit(
         self,
         processing_job_id: int,

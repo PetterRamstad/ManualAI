@@ -10,7 +10,9 @@ class DefaultPromptBuilder:
         self,
         configuration: GenerationConfiguration | None = None,
     ) -> None:
-        self._configuration = configuration or GenerationConfiguration()
+        self._configuration = (
+            configuration if configuration is not None else GenerationConfiguration()
+        )
 
     @property
     def configuration(self) -> GenerationConfiguration:

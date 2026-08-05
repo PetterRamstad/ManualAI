@@ -1,6 +1,14 @@
+from dataclasses import dataclass
+
 from app.retrieval.configuration import RetrieverConfiguration
 from app.retrieval.protocol import Retriever
 from app.retrieval.similarity_search_result import SimilaritySearchResult
+
+
+@dataclass(frozen=True)
+class RetrievalCall:
+    query: str
+    limit: int
 
 
 class FakeRetriever(Retriever):
@@ -15,7 +23,7 @@ class FakeRetriever(Retriever):
         self._returned_results = tuple(returned_results)
         self._exception = exception
 
-        self.calls: list[tuple[str, int]] = []
+        self.calls: list[RetrievalCall] = []
 
     @property
     def configuration(self) -> RetrieverConfiguration:
