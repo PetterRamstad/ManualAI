@@ -43,7 +43,7 @@ class CosineSimilaritySearcher(SimilaritySearcher):
         limit: int,
     ) -> tuple[SimilaritySearchResult, ...]:
 
-        results = []
+        retrival_results = []
 
         for chunk, embedding in embeddings:
             similarity = self._cosine_similarity(
@@ -51,19 +51,19 @@ class CosineSimilaritySearcher(SimilaritySearcher):
                 embedding.values,
             )
 
-            results.append(
+            retrival_results.append(
                 SimilaritySearchResult(
                     chunk=chunk,
                     similarity_score=similarity,
                 ),
             )
 
-        results.sort(
+        retrival_results.sort(
             key=lambda result: result.similarity_score,
             reverse=True,
         )
 
-        return tuple(results[:limit])
+        return tuple(retrival_results[:limit])
 
     @staticmethod
     def _cosine_similarity(
