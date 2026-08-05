@@ -9,19 +9,30 @@ from fastapi.staticfiles import StaticFiles
 
 from app.api.routes.health import router as health_router
 from app.api.routes.manuals import router as manuals_router
+from app.api.routes.rag import router as rag_router
 from app.background.task_runner import (
     InProcessBackgroundTaskRunner,
 )
 from app.core.config import get_settings
-from app.core.logging import configure_logging
 from app.db.init_db import init_db
 from app.db.session import SessionLocal
+from app.generation.builders.default_prompt_builder import DefaultPromptBuilder
+from app.generation.default_response_generator import (
+    DefaultResponseGenerator,
+)
+from app.generation.providers.ollama import (
+    OllamaLanguageModel,
+)
+from app.processing.embedding import (
+    SentenceTransformerEmbeddingEngine,
+)
 from app.processing.factory import (
     ProcessingPipelineFactory,
 )
 from app.processing.orchestrator import ProcessingOrchestrator
 from app.processing.recovery import ProcessingRecoveryService
 from app.processing.runtime import ProcessingRuntime
+from app.rag.runtime import RAGRuntime
 
 PROJECT_ROOT = Path(__file__).resolve().parents[2]
 FRONTEND_DIRECTORY = PROJECT_ROOT / "frontend"
@@ -48,14 +59,31 @@ def create_processing_runtime() -> ProcessingRuntime:
     )
 
 
+def create_rag_runtime() -> RAGRuntime:
+    embedding_engine = SentenceTransformerEmbeddingEngine()
+
+    response_generator = DefaultResponseGenerator(
+        prompt_builder=DefaultPromptBuilder(),
+        language_model=OllamaLanguageModel(),
+    )
+
+    return RAGRuntime(
+        embedding_engine=embedding_engine,
+        response_generator=response_generator,
+    )
+
+
 def create_app(
     initialize_database: Callable[[], None] = init_db,
     processing_runtime: ProcessingRuntime | None = None,
     processing_recovery_service: ProcessingRecoveryService | None = None,
-    configure_application_logging: Callable[[], None] = configure_logging,
+    rag_runtime: RAGRuntime | None = None,
 ) -> FastAPI:
     if processing_runtime is None:
         processing_runtime = create_processing_runtime()
+
+    if rag_runtime is None:
+        rag_runtime = create_rag_runtime()
 
     if processing_recovery_service is None:
         processing_recovery_service = ProcessingRecoveryService(
@@ -97,6 +125,7 @@ def create_app(
     )
 
     application.state.processing_runtime = processing_runtime
+    application.state.rag_runtime = rag_runtime
 
     application.mount(
         "/static",
@@ -111,6 +140,11 @@ def create_app(
 
     application.include_router(
         manuals_router,
+        prefix="/api/v1",
+    )
+
+    application.include_router(
+        rag_router,
         prefix="/api/v1",
     )
 

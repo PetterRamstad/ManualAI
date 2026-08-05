@@ -13,13 +13,25 @@ from app.processing.default_document_processor import (
 from app.processing.orchestrator import ProcessingOrchestrator
 from app.processing.recovery import ProcessingRecoveryService
 from app.processing.runtime import ProcessingRuntime
+from app.rag.runtime import RAGRuntime
 from fastapi.testclient import TestClient
 from sqlalchemy import create_engine, event
 from sqlalchemy.orm import Session, sessionmaker
+from tests.factories import create_rag_response
 from tests.helpers.background import FakeBackgroundTaskRunner
 from tests.processing.chunking.fake_chunker import FakeChunker
 from tests.processing.embedding.fake_embedding_engine import FakeEmbeddingEngine
+from tests.rag.fakes.fake_rag_pipeline import FakeRAGPipeline
+from tests.rag.fakes.fake_rag_runtime import FakeRAGRuntime
 
+
+@pytest.fixture
+def test_rag_runtime() -> FakeRAGRuntime:
+    return FakeRAGRuntime(
+        pipeline=FakeRAGPipeline(
+            response=create_rag_response(),
+        ),
+    )
 
 @pytest.fixture
 def test_processing_recovery_service(
@@ -115,6 +127,7 @@ def client(
     test_upload_directory: Path,
     test_processing_runtime: ProcessingRuntime,
     test_processing_recovery_service: ProcessingRecoveryService,
+    test_rag_runtime: RAGRuntime,
 ) -> Generator[TestClient, None, None]:
     settings = get_settings()
 
@@ -127,8 +140,8 @@ def client(
     test_app = create_app(
         initialize_database=lambda: None,
         processing_runtime=test_processing_runtime,
+        rag_runtime=test_rag_runtime,
         processing_recovery_service=test_processing_recovery_service,
-        configure_application_logging=lambda: None,
     )
 
     test_app.dependency_overrides[get_db] = override_get_db

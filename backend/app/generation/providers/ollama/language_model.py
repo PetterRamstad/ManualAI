@@ -17,7 +17,9 @@ class OllamaLanguageModel(LanguageModel):
         configuration: OllamaConfiguration | None = None,
         client: OllamaClient | None = None,
     ) -> None:
-        self._configuration = configuration or OllamaConfiguration()
+        self._configuration = (
+            configuration if configuration is not None else OllamaConfiguration()
+        )
 
         self._client = client or OllamaClient(
             configuration=self._configuration,

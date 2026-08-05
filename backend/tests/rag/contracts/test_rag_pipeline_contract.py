@@ -1,8 +1,8 @@
 import pytest
+from app.generation.generated_response import GeneratedResponse
 from app.rag.configuration import RAGConfiguration
 from app.rag.models import RAGRequest, RAGResponse
 from tests.rag.fakes.fake_rag_pipeline import FakeRAGPipeline
-from app.generation.generated_response import GeneratedResponse
 
 
 def test_configuration_returns_configuration() -> None:

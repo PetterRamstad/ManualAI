@@ -35,12 +35,6 @@ class ExtractionPersistenceService:
 
         return document
 
-    """
-    Persist a new extraction for a manual that does not yet have one.
-
-    If an extraction already exists, use replace().
-    """
-
     def replace(
         self,
         manual: Manual,

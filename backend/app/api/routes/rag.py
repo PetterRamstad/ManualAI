@@ -1,0 +1,59 @@
+from typing import Annotated
+
+from fastapi import APIRouter, Depends
+from sqlalchemy.orm import Session
+
+from app.core.dependencies import get_rag_runtime
+from app.db.session import get_db
+from app.rag.models import RAGRequest
+from app.rag.runtime import RAGRuntime
+from app.schemas.rag_request import RAGRequestBody
+from app.schemas.rag_response import (
+    CitationResponse,
+    RAGResponseBody,
+)
+
+router = APIRouter(
+    prefix="/rag",
+    tags=["rag"],
+)
+
+DatabaseSession = Annotated[
+    Session,
+    Depends(get_db),
+]
+
+RAGRuntimeDependency = Annotated[
+    RAGRuntime,
+    Depends(get_rag_runtime),
+]
+
+
+@router.post(
+    "/query",
+    response_model=RAGResponseBody,
+)
+def query(
+    request: RAGRequestBody,
+    db: DatabaseSession,
+    runtime: RAGRuntimeDependency,
+) -> RAGResponseBody:
+    pipeline = runtime.create_pipeline(db)
+
+    response = pipeline.run(
+        RAGRequest(
+            query=request.query,
+        ),
+    )
+
+    return RAGResponseBody(
+        answer=response.generated_response.answer,
+        citations=[
+            CitationResponse(
+                chunk_id=result.chunk.chunk_id,
+                similarity_score=result.similarity_score,
+                page_numbers=result.chunk.page_numbers,
+            )
+            for result in response.generated_response.citations
+        ],
+    )
