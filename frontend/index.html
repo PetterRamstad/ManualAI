@@ -1,0 +1,112 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+
+    <meta
+        name="viewport"
+        content="width=device-width, initial-scale=1.0"
+    >
+
+    <title>ManualAI</title>
+
+    <link
+        rel="stylesheet"
+        href="/static/css/styles.css"
+    >
+</head>
+
+<body>
+    <header>
+        <h1>ManualAI</h1>
+
+        <p>
+            Private manual management and AI-powered search.
+        </p>
+    </header>
+
+    <main>
+        <section>
+            <h2>Upload Manual</h2>
+
+            <p>
+                Upload a PDF manual to your private library.
+            </p>
+
+            <form id="upload-form">
+                <div class="form-field">
+                    <label for="manual-title">
+                        Title
+                    </label>
+
+                    <input
+                        id="manual-title"
+                        name="title"
+                        type="text"
+                        placeholder="Optional manual title"
+                    >
+                </div>
+
+                <div class="form-field">
+                    <label for="manual-file">
+                        PDF file
+                    </label>
+
+                    <input
+                        id="manual-file"
+                        name="file"
+                        type="file"
+                        accept="application/pdf,.pdf"
+                        required
+                    >
+                </div>
+
+                <button
+                    id="upload-button"
+                    type="submit"
+                >
+                    Upload Manual
+                </button>
+            </form>
+
+            <p
+                id="upload-status"
+                class="status-message"
+                aria-live="polite"
+            ></p>
+        </section>
+
+        <section>
+            <div class="section-header">
+                <div>
+                    <h2>Manual Library</h2>
+
+                    <p>
+                        Your privately stored manuals.
+                    </p>
+                </div>
+
+                <button
+                    id="refresh-button"
+                    type="button"
+                >
+                    Refresh
+                </button>
+            </div>
+
+            <p
+                id="library-status"
+                class="status-message"
+                aria-live="polite"
+            ></p>
+
+            <div id="manual-list"></div>
+        </section>
+    </main>
+
+    <script
+        type="module"
+        src="/static/js/app.js"
+    ></script>
+</body>
+</html>
