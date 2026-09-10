@@ -1,0 +1,2 @@
+class PDFExtractionError(Exception):
+    pass
