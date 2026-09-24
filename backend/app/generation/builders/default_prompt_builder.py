@@ -2,7 +2,7 @@ from app.generation import (
     GenerationConfiguration,
     Prompt,
 )
-from app.retrieval import SimilaritySearchResult
+from app.retrieval import RetrievalResult
 
 
 class DefaultPromptBuilder:
@@ -22,7 +22,7 @@ class DefaultPromptBuilder:
         self,
         *,
         query: str,
-        retrieval_results: tuple[SimilaritySearchResult, ...],
+        retrieval_results: tuple[RetrievalResult, ...],
     ) -> Prompt:
         context = "\n\n".join(result.chunk.text for result in retrieval_results)
 

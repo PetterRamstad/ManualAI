@@ -4,7 +4,7 @@ from app.generation import (
     PromptBuilder,
     ResponseGenerator,
 )
-from app.retrieval import SimilaritySearchResult
+from app.retrieval import RetrievalResult
 
 
 class DefaultResponseGenerator(ResponseGenerator):
@@ -28,7 +28,7 @@ class DefaultResponseGenerator(ResponseGenerator):
         self,
         *,
         query: str,
-        retrieval_results: tuple[SimilaritySearchResult, ...],
+        retrieval_results: tuple[RetrievalResult, ...],
     ) -> GeneratedResponse:
         prompt = self.prompt_builder.build(
             query=query,
