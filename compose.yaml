@@ -23,7 +23,7 @@ services:
       ollama:
         condition: service_healthy
       qdrant:
-        condition: service_healthy
+        condition: service_started
     healthcheck:
       test:
         [
@@ -48,8 +48,7 @@ services:
     healthcheck:
       test:
         [
-          "CMD-SHELL",
-          "wget -q --spider http://localhost:11434/api/tags || exit 1",
+          "CMD", "ollama", "list"
         ]
       interval: 20s
       timeout: 5s
@@ -64,16 +63,6 @@ services:
       - "6334:6334"
     volumes:
       - qdrant-data:/qdrant/storage
-    healthcheck:
-      test:
-        [
-          "CMD-SHELL",
-          "wget -q --spider http://localhost:6333/healthz || exit 1",
-        ]
-      interval: 20s
-      timeout: 5s
-      retries: 5
-    restart: unless-stopped
 
 volumes:
   ollama-data:
