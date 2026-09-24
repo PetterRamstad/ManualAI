@@ -1,10 +1,12 @@
 import {
+    askManual,
     deleteManual,
+    getHealth,
     getManualDownloadUrl,
+    getManualProcessingStatus,
     getManuals,
     uploadManual,
 } from "./api.js";
-
 
 const uploadForm = document.querySelector("#upload-form");
 const titleInput = document.querySelector("#manual-title");
@@ -13,236 +15,241 @@ const uploadButton = document.querySelector("#upload-button");
 const uploadStatus = document.querySelector("#upload-status");
 
 const refreshButton = document.querySelector("#refresh-button");
-const libraryStatus = document.querySelector("#library-status");
 const manualList = document.querySelector("#manual-list");
+const manualCount = document.querySelector("#manual-count");
+const systemStatus = document.querySelector("#system-status");
 
+const ragForm = document.querySelector("#rag-form");
+const queryInput = document.querySelector("#rag-query");
+const topKInput = document.querySelector("#top-k");
+const candidateKInput = document.querySelector("#candidate-k");
+const scoreThresholdInput = document.querySelector("#score-threshold");
+const askButton = document.querySelector("#ask-button");
+const ragStatus = document.querySelector("#rag-status");
+const answerElement = document.querySelector("#rag-answer");
+const sourcesElement = document.querySelector("#rag-sources");
 
-async function loadManuals(statusMessage = "Loading manuals.") {
-    setLibraryState(true);
-    setLibraryStatus(statusMessage);
+async function refreshAll() {
+    await Promise.all([loadHealth(), loadManuals()]);
+}
 
+async function loadHealth() {
     try {
-        const manuals = await getManuals();
-
-        renderManuals(manuals);
-
-        if (manuals.length === 0) {
-            setLibraryStatus("No manuals uploaded yet.");
-        } else {
-            setLibraryStatus("");
-        }
+        const health = await getHealth();
+        const database = health.components?.database === "ready";
+        const ollama = health.components?.ollama === "ready";
+        systemStatus.textContent = database && ollama ? "System ready" : "System degraded";
+        systemStatus.className = `pill ${database && ollama ? "success" : "warning"}`;
     } catch (error) {
-        setLibraryStatus(getErrorMessage(error));
-    } finally {
-        setLibraryState(false);
+        systemStatus.textContent = "API unavailable";
+        systemStatus.className = "pill danger";
     }
 }
 
+async function loadManuals() {
+    try {
+        const manuals = await getManuals();
+        manualCount.textContent = String(manuals.length);
+        renderManuals(manuals);
+    } catch (error) {
+        manualList.innerHTML = `<div class="error-box">${escapeHtml(getErrorMessage(error))}</div>`;
+    }
+}
 
 function renderManuals(manuals) {
     manualList.replaceChildren();
 
-    for (const manual of manuals) {
-        const manualElement = createManualElement(manual);
-
-        manualList.append(manualElement);
+    if (!manuals.length) {
+        manualList.innerHTML = `<div class="empty-state">No manuals uploaded yet.</div>`;
+        return;
     }
+
+    manuals.forEach((manual) => {
+        manualList.append(createManualCard(manual));
+    });
 }
 
-
-function createManualElement(manual) {
+function createManualCard(manual) {
     const article = document.createElement("article");
-    article.classList.add("manual-card");
+    article.className = "manual-card";
 
-    const information = document.createElement("div");
-    information.classList.add("manual-information");
+    const stateClass = manual.status === "completed"
+        ? "success"
+        : manual.status === "failed"
+            ? "danger"
+            : "warning";
 
-    const title = document.createElement("h3");
-    title.textContent = manual.title || manual.original_filename;
+    article.innerHTML = `
+        <div class="manual-main">
+            <div class="manual-title-row">
+                <h4>${escapeHtml(manual.title || manual.original_filename)}</h4>
+                <span class="pill ${stateClass}">${escapeHtml(manual.status)}</span>
+            </div>
+            <p>${escapeHtml(manual.original_filename)}</p>
+            <span class="muted">${formatFileSize(manual.file_size)} · ${formatDate(manual.updated_at)}</span>
+            <div class="progress-row" data-progress-for="${manual.id}">
+                <span class="muted">Checking processing status…</span>
+            </div>
+        </div>
+        <div class="manual-actions">
+            <a class="button secondary" href="${getManualDownloadUrl(manual.id)}">Download</a>
+            <button class="button danger-button" type="button">Delete</button>
+        </div>
+    `;
 
-    const filename = document.createElement("p");
-    filename.textContent = manual.original_filename;
-
-    const metadata = document.createElement("p");
-    metadata.classList.add("manual-metadata");
-    metadata.textContent = [
-        formatFileSize(manual.file_size),
-        formatDate(manual.created_at),
-        manual.status,
-    ].join(" · ");
-
-    information.append(
-        title,
-        filename,
-        metadata,
-    );
-
-    const actions = document.createElement("div");
-    actions.classList.add("manual-actions");
-
-    const downloadLink = document.createElement("a");
-    downloadLink.href = getManualDownloadUrl(manual.id);
-    downloadLink.textContent = "Download";
-    downloadLink.classList.add("button-link");
-
-    const deleteButton = document.createElement("button");
-    deleteButton.type = "button";
-    deleteButton.textContent = "Delete";
-    deleteButton.classList.add("delete-button");
-
-    deleteButton.addEventListener("click", async () => {
-        await handleDeleteManual(
-            manual,
-            deleteButton,
-        );
-    });
-
-    actions.append(
-        downloadLink,
-        deleteButton,
-    );
-
-    article.append(
-        information,
-        actions,
-    );
+    article.querySelector(".danger-button").addEventListener("click", () => handleDelete(manual, article));
+    updateProcessingStatus(manual.id, article.querySelector(`[data-progress-for="${manual.id}"]`));
 
     return article;
 }
 
+async function updateProcessingStatus(manualId, element) {
+    try {
+        const job = await getManualProcessingStatus(manualId);
+        element.innerHTML = `<span class="muted">Processing job: ${escapeHtml(job.status)}</span>`;
+
+        if (["queued", "processing"].includes(job.status)) {
+            setTimeout(() => updateProcessingStatus(manualId, element), 2500);
+        }
+    } catch (_) {
+        element.innerHTML = `<span class="muted">No processing status available.</span>`;
+    }
+}
+
+async function handleDelete(manual, article) {
+    const name = manual.title || manual.original_filename;
+    if (!window.confirm(`Delete "${name}"?`)) {
+        return;
+    }
+
+    try {
+        await deleteManual(manual.id);
+        article.remove();
+        await loadManuals();
+    } catch (error) {
+        alert(getErrorMessage(error));
+    }
+}
 
 async function handleUpload(event) {
     event.preventDefault();
 
     const file = fileInput.files[0];
-
     if (!file) {
-        setUploadStatus("Select a PDF file.");
+        uploadStatus.textContent = "Select a PDF first.";
         return;
     }
 
-    setUploadState(true);
-    setUploadStatus("Uploading manual.");
+    uploadButton.disabled = true;
+    uploadButton.textContent = "Uploading…";
+    uploadStatus.textContent = "Uploading and queueing processing…";
 
     try {
-        await uploadManual(
-            file,
-            titleInput.value.trim(),
-        );
-
+        await uploadManual(file, titleInput.value.trim());
         uploadForm.reset();
-
+        uploadStatus.textContent = "Uploaded successfully.";
         await loadManuals();
-
-        setUploadStatus("Manual uploaded successfully.");
     } catch (error) {
-        setUploadStatus(getErrorMessage(error));
+        uploadStatus.textContent = getErrorMessage(error);
     } finally {
-        setUploadState(false);
+        uploadButton.disabled = false;
+        uploadButton.textContent = "Upload & process";
     }
 }
 
+async function handleRag(event) {
+    event.preventDefault();
 
-async function handleDeleteManual(
-    manual,
-    deleteButton,
-) {
-    const manualName =
-        manual.title || manual.original_filename;
-
-    const confirmed = window.confirm(
-        `Delete "${manualName}"?`,
-    );
-
-    if (!confirmed) {
+    const query = queryInput.value.trim();
+    if (!query) {
         return;
     }
 
-    deleteButton.disabled = true;
-    deleteButton.textContent = "Deleting...";
+    const topK = Number(topKInput.value);
+    const candidateK = Number(candidateKInput.value);
+    const scoreThreshold = Number(scoreThresholdInput.value);
+
+    if (candidateK < topK) {
+        ragStatus.textContent = "Candidate K must be greater than or equal to Top K.";
+        return;
+    }
+
+    askButton.disabled = true;
+    askButton.textContent = "Thinking…";
+    ragStatus.textContent = "Retrieving evidence and generating answer…";
+    answerElement.textContent = "Generating…";
+    answerElement.className = "answer-empty";
+    sourcesElement.replaceChildren();
 
     try {
-        await deleteManual(manual.id);
+        const result = await askManual(query, {
+            topK,
+            candidateK,
+            scoreThreshold,
+        });
 
-        await loadManuals();
-
-        setLibraryStatus("Manual deleted successfully.");
+        answerElement.textContent = result.answer;
+        answerElement.className = "answer-text";
+        ragStatus.textContent = `Retrieved ${result.citations.length} source(s).`;
+        renderSources(result.citations);
     } catch (error) {
-        setLibraryStatus(getErrorMessage(error));
-
-        deleteButton.disabled = false;
-        deleteButton.textContent = "Delete";
+        answerElement.textContent = "The request failed.";
+        answerElement.className = "answer-empty";
+        ragStatus.textContent = getErrorMessage(error);
+    } finally {
+        askButton.disabled = false;
+        askButton.textContent = "Ask ManualAI";
     }
 }
 
+function renderSources(citations) {
+    sourcesElement.replaceChildren();
 
-function setUploadState(isUploading) {
-    uploadButton.disabled = isUploading;
-    fileInput.disabled = isUploading;
-    titleInput.disabled = isUploading;
-
-    uploadButton.textContent = isUploading
-        ? "Uploading..."
-        : "Upload Manual";
-}
-
-
-function setLibraryState(isLoading) {
-    refreshButton.disabled = isLoading;
-
-    refreshButton.textContent = isLoading
-        ? "Loading..."
-        : "Refresh";
-}
-
-
-function setUploadStatus(message) {
-    uploadStatus.textContent = message;
-}
-
-
-function setLibraryStatus(message) {
-    libraryStatus.textContent = message;
-}
-
-
-function formatFileSize(sizeInBytes) {
-    if (sizeInBytes < 1024) {
-        return `${sizeInBytes} B`;
+    if (!citations.length) {
+        sourcesElement.innerHTML = `<div class="muted">No evidence was retrieved.</div>`;
+        return;
     }
 
-    const sizeInKilobytes = sizeInBytes / 1024;
-
-    if (sizeInKilobytes < 1024) {
-        return `${sizeInKilobytes.toFixed(1)} KB`;
-    }
-
-    const sizeInMegabytes = sizeInKilobytes / 1024;
-
-    return `${sizeInMegabytes.toFixed(1)} MB`;
+    citations.forEach((citation) => {
+        const item = document.createElement("article");
+        item.className = "source-card";
+        item.innerHTML = `
+            <div class="source-meta">
+                <span>Rank ${citation.rank}</span>
+                <span>Score ${Number(citation.retrieval_score).toFixed(3)}</span>
+                <span>Pages ${citation.page_numbers?.join(", ") || "?"}</span>
+            </div>
+            <div class="source-preview">Chunk #${citation.chunk_id}</div>
+        `;
+        sourcesElement.append(item);
+    });
 }
 
-
-function formatDate(dateString) {
-    const date = new Date(dateString);
-
-    return date.toLocaleString();
+function formatFileSize(bytes) {
+    if (bytes < 1024) return `${bytes} B`;
+    if (bytes < 1024 * 1024) return `${(bytes / 1024).toFixed(1)} KB`;
+    return `${(bytes / 1024 / 1024).toFixed(1)} MB`;
 }
 
+function formatDate(value) {
+    return new Date(value).toLocaleString();
+}
+
+function escapeHtml(value) {
+    return String(value)
+        .replaceAll("&", "&amp;")
+        .replaceAll("<", "&lt;")
+        .replaceAll(">", "&gt;")
+        .replaceAll('"', "&quot;")
+        .replaceAll("'", "&#039;");
+}
 
 function getErrorMessage(error) {
-    if (error instanceof Error) {
-        return error.message;
-    }
-
-    return "An unexpected error occurred.";
+    return error instanceof Error ? error.message : "Unexpected error.";
 }
 
-
 uploadForm.addEventListener("submit", handleUpload);
+refreshButton.addEventListener("click", refreshAll);
+ragForm.addEventListener("submit", handleRag);
 
-refreshButton.addEventListener("click", () => {
-    loadManuals();
-});
-
-loadManuals();
+refreshAll();

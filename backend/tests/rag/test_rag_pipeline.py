@@ -1,4 +1,5 @@
 from app.rag.default_rag_pipeline import DefaultRAGPipeline
+from app.retrieval import RetrievalRequest
 from tests.factories import (
     create_generated_response,
     create_rag_request,
@@ -77,6 +78,10 @@ def test_pipeline_passes_query_to_retriever() -> None:
         ),
     )
 
-    assert retriever.calls == [
-        ("My query", 10),
-    ]
+    assert len(retriever.calls) == 1
+    assert retriever.calls[0].request == RetrievalRequest(
+        query="My query",
+        top_k=5,
+        candidate_k=30,
+        score_threshold=0.0,
+    )

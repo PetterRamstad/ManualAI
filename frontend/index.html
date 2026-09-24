@@ -1,112 +1,111 @@
-<!DOCTYPE html>
+<!doctype html>
 <html lang="en">
 <head>
-    <meta charset="UTF-8">
-
-    <meta
-        name="viewport"
-        content="width=device-width, initial-scale=1.0"
-    >
-
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="description" content="ManualAI private document management and grounded RAG assistant.">
     <title>ManualAI</title>
-
-    <link
-        rel="stylesheet"
-        href="/static/css/styles.css"
-    >
+    <link rel="stylesheet" href="/static/css/styles.css">
 </head>
-
 <body>
-    <header>
-        <h1>ManualAI</h1>
+<header class="site-header">
+    <div class="brand">
+        <span class="brand-mark">M</span>
+        <div>
+            <h1>ManualAI</h1>
+            <p>Private manuals, grounded retrieval, explainable answers.</p>
+        </div>
+    </div>
+    <div id="system-status" class="pill">Checking system…</div>
+</header>
 
-        <p>
-            Private manual management and AI-powered search.
-        </p>
-    </header>
+<main class="shell">
+    <section class="hero">
+        <div>
+            <span class="eyebrow">RAG WORKSPACE</span>
+            <h2>Ask your manuals instead of searching them manually.</h2>
+            <p>Upload a PDF, wait for processing, then ask questions and inspect the retrieved sources behind every answer.</p>
+        </div>
+        <div class="hero-card">
+            <strong id="manual-count">0</strong>
+            <span>stored manuals</span>
+        </div>
+    </section>
 
-    <main>
-        <section>
-            <h2>Upload Manual</h2>
-
-            <p>
-                Upload a PDF manual to your private library.
-            </p>
-
-            <form id="upload-form">
-                <div class="form-field">
-                    <label for="manual-title">
-                        Title
-                    </label>
-
-                    <input
-                        id="manual-title"
-                        name="title"
-                        type="text"
-                        placeholder="Optional manual title"
-                    >
-                </div>
-
-                <div class="form-field">
-                    <label for="manual-file">
-                        PDF file
-                    </label>
-
-                    <input
-                        id="manual-file"
-                        name="file"
-                        type="file"
-                        accept="application/pdf,.pdf"
-                        required
-                    >
-                </div>
-
-                <button
-                    id="upload-button"
-                    type="submit"
-                >
-                    Upload Manual
-                </button>
-            </form>
-
-            <p
-                id="upload-status"
-                class="status-message"
-                aria-live="polite"
-            ></p>
-        </section>
-
-        <section>
-            <div class="section-header">
+    <div class="grid">
+        <section class="panel">
+            <div class="panel-heading">
                 <div>
-                    <h2>Manual Library</h2>
-
-                    <p>
-                        Your privately stored manuals.
-                    </p>
+                    <span class="eyebrow">LIBRARY</span>
+                    <h3>Manuals</h3>
                 </div>
-
-                <button
-                    id="refresh-button"
-                    type="button"
-                >
-                    Refresh
-                </button>
+                <button id="refresh-button" class="button secondary" type="button">Refresh</button>
             </div>
 
-            <p
-                id="library-status"
-                class="status-message"
-                aria-live="polite"
-            ></p>
-
-            <div id="manual-list"></div>
+            <form id="upload-form" class="upload-form">
+                <label>
+                    <span>Title</span>
+                    <input id="manual-title" name="title" type="text" placeholder="Optional title">
+                </label>
+                <label>
+                    <span>PDF manual</span>
+                    <input id="manual-file" name="file" type="file" accept=".pdf,application/pdf" required>
+                </label>
+                <button id="upload-button" class="button" type="submit">Upload & process</button>
+            </form>
+            <p id="upload-status" class="status" aria-live="polite"></p>
+            <div id="manual-list" class="stack"></div>
         </section>
-    </main>
 
-    <script
-        type="module"
-        src="/static/js/app.js"
-    ></script>
+        <section class="panel chat-panel">
+            <div class="panel-heading">
+                <div>
+                    <span class="eyebrow">RAG ASSISTANT</span>
+                    <h3>Ask a question</h3>
+                </div>
+            </div>
+
+            <form id="rag-form" class="rag-form">
+                <label class="full">
+                    <span>Question</span>
+                    <textarea id="rag-query" rows="4" placeholder="For example: How do I reset the device?" required></textarea>
+                </label>
+
+                <div class="controls">
+                    <label>
+                        <span>Top K</span>
+                        <input id="top-k" type="number" min="1" max="20" value="5">
+                    </label>
+                    <label>
+                        <span>Candidate K</span>
+                        <input id="candidate-k" type="number" min="1" max="100" value="30">
+                    </label>
+                    <label>
+                        <span>Score threshold</span>
+                        <input id="score-threshold" type="number" min="0" max="1" step="0.01" value="0">
+                    </label>
+                </div>
+
+                <button id="ask-button" class="button" type="submit">Ask ManualAI</button>
+            </form>
+
+            <p id="rag-status" class="status" aria-live="polite"></p>
+
+            <article class="answer-card">
+                <div class="answer-heading">Answer</div>
+                <div id="rag-answer" class="answer-empty">Your grounded answer will appear here.</div>
+            </article>
+
+            <section class="sources">
+                <div class="answer-heading">Sources</div>
+                <div id="rag-sources" class="stack compact">
+                    <div class="muted">No sources yet.</div>
+                </div>
+            </section>
+        </section>
+    </div>
+</main>
+
+<script type="module" src="/static/js/app.js"></script>
 </body>
 </html>

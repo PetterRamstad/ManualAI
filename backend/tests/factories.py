@@ -1,17 +1,23 @@
 from app.generation import GeneratedResponse, Prompt
 from app.processing.chunking import DocumentChunk
 from app.rag.models import RAGRequest, RAGResponse
-from app.retrieval import SimilaritySearchResult
+from app.retrieval import RetrievalResult, SimilaritySearchResult
 
 
 def create_generated_response(
     *,
     answer: str = "Generated answer.",
-    citations: tuple[SimilaritySearchResult, ...] = (),
+    citations: tuple[RetrievalResult, ...] = (),
 ) -> GeneratedResponse:
+    converted = tuple(
+        result
+        if isinstance(result, RetrievalResult)
+        else result.to_retrieval_result(rank=index)
+        for index, result in enumerate(citations, start=1)
+    )
     return GeneratedResponse(
         answer=answer,
-        citations=citations,
+        citations=converted,
     )
 
 
