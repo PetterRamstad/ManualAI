@@ -41,6 +41,8 @@ data/uploads/*
 data/database/*
 !data/database/.gitkeep
 
+data/datasets/
+
 # Logs
 *.log
 logs/
