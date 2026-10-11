@@ -1,5 +1,19 @@
+function requestHeaders(options = {}) {
+    const headers = new Headers(options.headers || {});
+    const apiKey = sessionStorage.getItem("manualai-api-key");
+
+    if (apiKey) {
+        headers.set("X-API-Key", apiKey);
+    }
+
+    return headers;
+}
+
 async function request(path, options = {}) {
-    const response = await fetch(`/api/v1${path}`, options);
+    const response = await fetch(`/api/v1${path}`, {
+        ...options,
+        headers: requestHeaders(options),
+    });
 
     if (!response.ok) {
         let message = `Request failed (${response.status}).`;
@@ -70,4 +84,33 @@ export function askManual(query, { topK, candidateK, scoreThreshold }) {
             score_threshold: scoreThreshold,
         }),
     });
+}
+
+
+export async function downloadManual(manualId, filename) {
+    const response = await fetch(getManualDownloadUrl(manualId), {
+        headers: requestHeaders(),
+    });
+
+    if (!response.ok) {
+        let message = `Download failed (${response.status}).`;
+        try {
+            const body = await response.json();
+            if (body.detail) {
+                message = body.detail;
+            }
+        } catch (_) {
+            // Keep the fallback message.
+        }
+        throw new Error(message);
+    }
+
+    const objectUrl = URL.createObjectURL(await response.blob());
+    const link = document.createElement("a");
+    link.href = objectUrl;
+    link.download = filename || `manual-${manualId}.pdf`;
+    document.body.append(link);
+    link.click();
+    link.remove();
+    window.setTimeout(() => URL.revokeObjectURL(objectUrl), 1000);
 }

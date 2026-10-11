@@ -3,8 +3,8 @@ from typing import Annotated
 from fastapi import APIRouter, Depends
 from sqlalchemy.orm import Session
 
-from app.core.security import require_api_key
 from app.core.dependencies import get_rag_runtime
+from app.core.security import require_api_key
 from app.db.session import get_db
 from app.rag.models import RAGRequest
 from app.rag.runtime import RAGRuntime

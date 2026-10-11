@@ -1,8 +1,8 @@
 import {
     askManual,
     deleteManual,
+    downloadManual,
     getHealth,
-    getManualDownloadUrl,
     getManualProcessingStatus,
     getManuals,
     uploadManual,
@@ -18,6 +18,7 @@ const refreshButton = document.querySelector("#refresh-button");
 const manualList = document.querySelector("#manual-list");
 const manualCount = document.querySelector("#manual-count");
 const systemStatus = document.querySelector("#system-status");
+const apiKeyInput = document.querySelector("#api-key");
 
 const ragForm = document.querySelector("#rag-form");
 const queryInput = document.querySelector("#rag-query");
@@ -36,10 +37,9 @@ async function refreshAll() {
 async function loadHealth() {
     try {
         const health = await getHealth();
-        const database = health.components?.database === "ready";
-        const ollama = health.components?.ollama === "ready";
-        systemStatus.textContent = database && ollama ? "System ready" : "System degraded";
-        systemStatus.className = `pill ${database && ollama ? "success" : "warning"}`;
+        const ready = health.ready === true;
+        systemStatus.textContent = ready ? "System ready" : "System degraded";
+        systemStatus.className = `pill ${ready ? "success" : "warning"}`;
     } catch (error) {
         systemStatus.textContent = "API unavailable";
         systemStatus.className = "pill danger";
@@ -92,12 +92,17 @@ function createManualCard(manual) {
             </div>
         </div>
         <div class="manual-actions">
-            <a class="button secondary" href="${getManualDownloadUrl(manual.id)}">Download</a>
+            <button class="button secondary download-button" type="button">Download</button>
             <button class="button danger-button" type="button">Delete</button>
         </div>
     `;
 
     article.querySelector(".danger-button").addEventListener("click", () => handleDelete(manual, article));
+    article.querySelector(".download-button").addEventListener("click", () => {
+        downloadManual(manual.id, manual.original_filename).catch((error) => {
+            uploadStatus.textContent = getErrorMessage(error);
+        });
+    });
     updateProcessingStatus(manual.id, article.querySelector(`[data-progress-for="${manual.id}"]`));
 
     return article;
@@ -108,7 +113,7 @@ async function updateProcessingStatus(manualId, element) {
         const job = await getManualProcessingStatus(manualId);
         element.innerHTML = `<span class="muted">Processing job: ${escapeHtml(job.status)}</span>`;
 
-        if (["queued", "processing"].includes(job.status)) {
+        if (["pending", "queued", "processing"].includes(job.status)) {
             setTimeout(() => updateProcessingStatus(manualId, element), 2500);
         }
     } catch (_) {
@@ -219,7 +224,7 @@ function renderSources(citations) {
                 <span>Score ${Number(citation.retrieval_score).toFixed(3)}</span>
                 <span>Pages ${citation.page_numbers?.join(", ") || "?"}</span>
             </div>
-            <div class="source-preview">Chunk #${citation.chunk_id}</div>
+            <div class="source-preview">${escapeHtml(citation.source || "Manual source")} · Chunk #${citation.chunk_id}</div>
         `;
         sourcesElement.append(item);
     });
@@ -247,6 +252,16 @@ function escapeHtml(value) {
 function getErrorMessage(error) {
     return error instanceof Error ? error.message : "Unexpected error.";
 }
+
+apiKeyInput.value = sessionStorage.getItem("manualai-api-key") || "";
+apiKeyInput.addEventListener("input", () => {
+    const value = apiKeyInput.value.trim();
+    if (value) {
+        sessionStorage.setItem("manualai-api-key", value);
+    } else {
+        sessionStorage.removeItem("manualai-api-key");
+    }
+});
 
 uploadForm.addEventListener("submit", handleUpload);
 refreshButton.addEventListener("click", refreshAll);
