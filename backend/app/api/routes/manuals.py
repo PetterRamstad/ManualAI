@@ -12,6 +12,7 @@ from fastapi import (
 from fastapi.responses import FileResponse
 from sqlalchemy.orm import Session
 
+from app.core.security import require_api_key
 from app.core.config import get_settings
 from app.core.dependencies import get_processing_runtime
 from app.db.session import get_db
@@ -68,6 +69,7 @@ def list_manuals(
     status_code=status.HTTP_201_CREATED,
 )
 def upload_manual(
+    _auth: Annotated[None, Depends(require_api_key)],
     file: Annotated[UploadFile, File()],
     db: DatabaseSession,
     processing_runtime: ProcessingRuntimeDependency,
@@ -119,6 +121,7 @@ def upload_manual(
     response_model=ProcessingJobResponse,
 )
 def get_manual_processing_status(
+    _auth: Annotated[None, Depends(require_api_key)],
     manual_id: int,
     db: DatabaseSession,
 ) -> ProcessingJobResponse:
@@ -152,6 +155,7 @@ def get_manual_processing_status(
     response_class=FileResponse,
 )
 def download_manual(
+    _auth: Annotated[None, Depends(require_api_key)],
     manual_id: int,
     db: DatabaseSession,
 ) -> FileResponse:
@@ -186,6 +190,7 @@ def download_manual(
     response_model=ManualResponse,
 )
 def retrieve_manual(
+    _auth: Annotated[None, Depends(require_api_key)],
     manual_id: int,
     db: DatabaseSession,
 ) -> Manual:
@@ -208,6 +213,7 @@ def retrieve_manual(
     status_code=status.HTTP_204_NO_CONTENT,
 )
 def remove_manual(
+    _auth: Annotated[None, Depends(require_api_key)],
     manual_id: int,
     db: DatabaseSession,
 ) -> None:

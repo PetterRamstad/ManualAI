@@ -1,7 +1,7 @@
 from typing import Protocol
 
 from app.generation.prompt import Prompt
-from app.retrieval import SimilaritySearchResult
+from app.retrieval import RetrievalResult
 
 
 class PromptBuilder(Protocol):
@@ -9,5 +9,5 @@ class PromptBuilder(Protocol):
         self,
         *,
         query: str,
-        retrieval_results: tuple[SimilaritySearchResult, ...],
+        retrieval_results: tuple[RetrievalResult, ...],
     ) -> Prompt: ...

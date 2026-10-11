@@ -1,79 +1,73 @@
-const MANUALS_API_URL = "/api/v1/manuals";
-
-
-export async function getManuals() {
-    const response = await fetch(MANUALS_API_URL);
+async function request(path, options = {}) {
+    const response = await fetch(`/api/v1${path}`, options);
 
     if (!response.ok) {
-        throw new Error(
-            await getErrorMessage(
-                response,
-                "Failed to retrieve manuals.",
-            ),
-        );
+        let message = `Request failed (${response.status}).`;
+        try {
+            const body = await response.json();
+            if (body.detail) {
+                message = body.detail;
+            }
+        } catch (_) {
+            // Keep the fallback message.
+        }
+        throw new Error(message);
+    }
+
+    if (response.status === 204) {
+        return null;
     }
 
     return response.json();
 }
 
-
-export async function uploadManual(file, title) {
-    const formData = new FormData();
-
-    formData.append("file", file);
-
-    if (title) {
-        formData.append("title", title);
-    }
-
-    const response = await fetch(MANUALS_API_URL, {
-        method: "POST",
-        body: formData,
-    });
-
-    if (!response.ok) {
-        throw new Error(
-            await getErrorMessage(
-                response,
-                "Failed to upload manual.",
-            ),
-        );
-    }
-
-    return response.json();
+export function getHealth() {
+    return request("/health/ready");
 }
 
+export function getManuals() {
+    return request("/manuals");
+}
+
+export function getManualProcessingStatus(manualId) {
+    return request(`/manuals/${manualId}/processing`);
+}
 
 export function getManualDownloadUrl(manualId) {
-    return `${MANUALS_API_URL}/${manualId}/download`;
+    return `/api/v1/manuals/${manualId}/download`;
 }
 
+export function uploadManual(file, title) {
+    const body = new FormData();
+    body.append("file", file);
 
-export async function deleteManual(manualId) {
-    const response = await fetch(
-        `${MANUALS_API_URL}/${manualId}`,
-        {
-            method: "DELETE",
+    if (title) {
+        body.append("title", title);
+    }
+
+    return request("/manuals", {
+        method: "POST",
+        body,
+    });
+}
+
+export function deleteManual(manualId) {
+    return request(`/manuals/${manualId}`, {
+        method: "DELETE",
+    });
+}
+
+export function askManual(query, { topK, candidateK, scoreThreshold }) {
+    return request("/rag/query", {
+        method: "POST",
+        headers: {
+            "Content-Type": "application/json",
         },
-    );
-
-    if (!response.ok) {
-        throw new Error(
-            await getErrorMessage(
-                response,
-                "Failed to delete manual.",
-            ),
-        );
-    }
-}
-
-
-async function getErrorMessage(response, fallbackMessage) {
-    try {
-        const responseData = await response.json();
-
-        return responseData.detail ?? fallbackMessage;
-    } catch {
-        return fallbackMessage;
-    }
+        body: JSON.stringify({
+            query,
+            top_k: topK,
+            candidate_k: candidateK,
+            score_threshold: scoreThreshold,
+        }),
+    });
 }
