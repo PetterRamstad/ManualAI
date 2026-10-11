@@ -58,6 +58,7 @@ ProcessingRuntimeDependency = Annotated[
     response_model=list[ManualResponse],
 )
 def list_manuals(
+    _auth: Annotated[None, Depends(require_api_key)],
     db: DatabaseSession,
 ) -> list[Manual]:
     return get_manuals(db)
