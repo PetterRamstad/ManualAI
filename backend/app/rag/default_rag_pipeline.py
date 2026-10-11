@@ -2,7 +2,7 @@ from app.generation import ResponseGenerator
 from app.rag.configuration import RAGConfiguration
 from app.rag.models import RAGRequest, RAGResponse
 from app.rag.pipeline import RAGPipeline
-from app.retrieval import Retriever
+from app.retrieval import RetrievalRequest, Retriever
 
 
 class DefaultRAGPipeline(RAGPipeline):
@@ -24,9 +24,18 @@ class DefaultRAGPipeline(RAGPipeline):
         self,
         request: RAGRequest,
     ) -> RAGResponse:
-        retrieval_results = self._retriever.retrieve(
+        retrieval_request = RetrievalRequest(
             query=request.query,
+            top_k=request.top_k or self._configuration.default_top_k,
+            candidate_k=request.candidate_k or self._configuration.default_candidate_k,
+            score_threshold=(
+                request.score_threshold
+                if request.score_threshold is not None
+                else self._configuration.default_score_threshold
+            ),
         )
+
+        retrieval_results = self._retriever.retrieve(retrieval_request)
 
         generated_response = self._response_generator.generate(
             query=request.query,

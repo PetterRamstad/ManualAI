@@ -1,7 +1,7 @@
 from typing import Protocol
 
 from app.generation.generated_response import GeneratedResponse
-from app.retrieval import SimilaritySearchResult
+from app.retrieval import RetrievalResult
 
 
 class ResponseGenerator(Protocol):
@@ -9,5 +9,5 @@ class ResponseGenerator(Protocol):
         self,
         *,
         query: str,
-        retrieval_results: tuple[SimilaritySearchResult, ...],
+        retrieval_results: tuple[RetrievalResult, ...],
     ) -> GeneratedResponse: ...

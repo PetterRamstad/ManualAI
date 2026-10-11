@@ -1,7 +1,8 @@
 from typing import Protocol
 
 from .configuration import RetrieverConfiguration
-from .similarity_search_result import SimilaritySearchResult
+from .request import RetrievalRequest
+from .result import RetrievalResult
 
 
 class Retriever(Protocol):
@@ -12,6 +13,5 @@ class Retriever(Protocol):
 
     def retrieve(
         self,
-        query: str,
-        limit: int | None = None,
-    ) -> tuple[SimilaritySearchResult, ...]: ...
+        request: RetrievalRequest,
+    ) -> tuple[RetrievalResult, ...]: ...

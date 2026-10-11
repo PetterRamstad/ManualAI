@@ -2,6 +2,7 @@ import pytest
 from app.generation import GeneratedResponse
 from app.rag.configuration import RAGConfiguration
 from app.rag.default_rag_pipeline import DefaultRAGPipeline
+from app.retrieval import RetrievalRequest
 from app.rag.models import RAGRequest, RAGResponse
 from tests.generation.fakes.fake_response_generator import (
     FakeResponseGenerator,
@@ -43,9 +44,13 @@ def test_run_calls_retriever() -> None:
 
     pipeline.run(request)
 
-    assert pipeline._retriever.calls == [
-        ("What is ManualAI?", 10),
-    ]
+    assert len(pipeline._retriever.calls) == 1
+    assert pipeline._retriever.calls[0].request == RetrievalRequest(
+        query="What is ManualAI?",
+        top_k=5,
+        candidate_k=30,
+        score_threshold=0.0,
+    )
 
 
 def test_run_calls_response_generator() -> None:
