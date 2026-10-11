@@ -3,7 +3,6 @@ import {
     deleteManual,
     downloadManual,
     getHealth,
-    getManualDownloadUrl,
     getManualProcessingStatus,
     getManuals,
     uploadManual,
