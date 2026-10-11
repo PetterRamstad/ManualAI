@@ -1,5 +1,19 @@
+function requestHeaders(options = {}) {
+    const headers = new Headers(options.headers || {});
+    const apiKey = sessionStorage.getItem("manualai-api-key");
+
+    if (apiKey) {
+        headers.set("X-API-Key", apiKey);
+    }
+
+    return headers;
+}
+
 async function request(path, options = {}) {
-    const response = await fetch(`/api/v1${path}`, options);
+    const response = await fetch(`/api/v1${path}`, {
+        ...options,
+        headers: requestHeaders(options),
+    });
 
     if (!response.ok) {
         let message = `Request failed (${response.status}).`;
