@@ -1,7 +1,7 @@
 from collections.abc import Sequence
 
-from .result import RetrievalResult
 from .reranker import Reranker
+from .result import RetrievalResult
 
 
 class IdentityReranker(Reranker):
