@@ -85,3 +85,32 @@ export function askManual(query, { topK, candidateK, scoreThreshold }) {
         }),
     });
 }
+
+
+export async function downloadManual(manualId, filename) {
+    const response = await fetch(getManualDownloadUrl(manualId), {
+        headers: requestHeaders(),
+    });
+
+    if (!response.ok) {
+        let message = `Download failed (${response.status}).`;
+        try {
+            const body = await response.json();
+            if (body.detail) {
+                message = body.detail;
+            }
+        } catch (_) {
+            // Keep the fallback message.
+        }
+        throw new Error(message);
+    }
+
+    const objectUrl = URL.createObjectURL(await response.blob());
+    const link = document.createElement("a");
+    link.href = objectUrl;
+    link.download = filename || `manual-${manualId}.pdf`;
+    document.body.append(link);
+    link.click();
+    link.remove();
+    window.setTimeout(() => URL.revokeObjectURL(objectUrl), 1000);
+}
