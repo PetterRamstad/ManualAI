@@ -37,7 +37,7 @@ Checkboxes indicate source changes or documented decisions, not proof that tests
 - [x] Check that the configured Ollama model is present.
 - [x] Define failed background submission behavior: retain the durable pending job for recovery and log context.
 - [x] Add source/chunk/page metadata and explicit untrusted-context guidance to the generation prompt.
-- [x] Add tests for request bounds, API-key policy, prompt metadata, and no-evidence context.
+- [x] Add tests for request bounds, API-key policy, prompt metadata, no-evidence context, runtime settings, and resolved retrieval limits.
 - [ ] Test deletion failure/reconciliation behavior and all upload/parser failure paths.
 - [ ] Run the new tests and full suite; fix any regressions.
 - [ ] Confirm the configured model tag behavior against a live Ollama response.
