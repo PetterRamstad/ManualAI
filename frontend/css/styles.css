@@ -34,6 +34,24 @@ body {
     gap: 1rem;
 }
 
+.header-controls {
+    display: flex;
+    align-items: center;
+    gap: 1rem;
+}
+
+.api-key-control {
+    min-width: 220px;
+    color: #c8cde0;
+}
+
+.api-key-control input {
+    padding: 0.55rem 0.7rem;
+    border-color: #39415b;
+    background: #151c31;
+    color: #fff;
+}
+
 .brand {
     display: flex;
     align-items: center;
@@ -358,6 +376,16 @@ textarea {
     .site-header {
         align-items: flex-start;
         flex-direction: column;
+    }
+
+    .header-controls {
+        width: 100%;
+        align-items: flex-start;
+        flex-direction: column;
+    }
+
+    .api-key-control {
+        width: 100%;
     }
 
     .manual-card {
