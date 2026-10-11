@@ -2,8 +2,8 @@ import pytest
 from app.generation import GeneratedResponse
 from app.rag.configuration import RAGConfiguration
 from app.rag.default_rag_pipeline import DefaultRAGPipeline
-from app.retrieval import RetrievalRequest
 from app.rag.models import RAGRequest, RAGResponse
+from app.retrieval import RetrievalRequest
 from tests.generation.fakes.fake_response_generator import (
     FakeResponseGenerator,
 )

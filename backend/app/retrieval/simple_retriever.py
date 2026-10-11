@@ -3,8 +3,8 @@ from app.processing.embedding import QueryEmbeddingEngine
 from .configuration import RetrieverConfiguration
 from .protocol import Retriever
 from .request import RetrievalRequest
-from .result import RetrievalResult
 from .reranker import Reranker
+from .result import RetrievalResult
 from .similarity_search_result import SimilaritySearchResult
 from .similarity_searcher import SimilaritySearcher
 
