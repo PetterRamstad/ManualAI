@@ -45,7 +45,6 @@ import sys
 import urllib.request
 import zipfile
 from pathlib import Path
-from typing import Iterable
 
 PROJECT_ROOT = Path(__file__).resolve().parents[2]
 
@@ -372,7 +371,7 @@ def prepare_pm209(
     if extracted_dir.exists() and not force:
         print(f"[skip] PM209 already extracted: {extracted_dir}")
     else:
-        print(f"[check] Validating PM209 archive...")
+        print("[check] Validating PM209 archive...")
         if not validate_zip(archive_path):
             raise RuntimeError(
                 f"PM209 archive is not a valid ZIP file: {archive_path}"

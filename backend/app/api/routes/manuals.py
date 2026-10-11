@@ -12,9 +12,9 @@ from fastapi import (
 from fastapi.responses import FileResponse
 from sqlalchemy.orm import Session
 
-from app.core.security import require_api_key
 from app.core.config import get_settings
 from app.core.dependencies import get_processing_runtime
+from app.core.security import require_api_key
 from app.db.session import get_db
 from app.models.manual import Manual
 from app.processing.runtime import ProcessingRuntime
@@ -58,6 +58,7 @@ ProcessingRuntimeDependency = Annotated[
     response_model=list[ManualResponse],
 )
 def list_manuals(
+    _auth: Annotated[None, Depends(require_api_key)],
     db: DatabaseSession,
 ) -> list[Manual]:
     return get_manuals(db)

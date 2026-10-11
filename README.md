@@ -1,6 +1,6 @@
 # ManualAI
 
-ManualAI is a private document-management and RAG system for asking questions about uploaded manuals while keeping the retrieval pipeline inspectable.
+ManualAI is a private document-management and retrieval-augmented generation (RAG) system for asking questions about uploaded manuals while keeping the retrieval pipeline inspectable.
 
 ## Architecture
 
@@ -28,133 +28,70 @@ LLM
 Answer + citations
 ```
 
-The application is intentionally split into:
-
 - `backend/`: FastAPI API, processing pipeline, retrieval, generation, persistence and evaluation.
 - `frontend/`: lightweight browser UI served by FastAPI.
-- `docs/`: architecture decisions and technical documentation.
-- `data/`: runtime data, uploads and the local SQLite database.
+- `docs/`: architecture decisions, technical documentation, and the overhaul plan.
+- `data/`: runtime data, uploads and the local SQLite database. Keep this directory out of version control.
 
-## Current retrieval architecture
-
-The Retrieval API uses explicit request/result models:
-
-```text
-RetrievalRequest
-    ↓
-QueryEmbeddingEngine
-    ↓
-Candidate search
-    ↓
-Score threshold
-    ↓
-Optional Reranker
-    ↓
-RetrievalResult[]
-```
-
-The current implementation keeps SQLite-backed exhaustive similarity search as a deterministic baseline. It is intentionally behind abstractions so an ANN/vector-store implementation can be introduced without changing the RAG pipeline contract.
-
-## Run locally
-
-Prerequisites:
+## Requirements
 
 - Python 3.12
 - `uv`
-- Ollama for answer generation
+- Ollama and the configured language model
 - Tesseract if OCR is required
+- Docker Engine / Docker Compose for the containerized setup
 
-Install:
+## Local development
 
-```bash
-uv sync
-```
-
-Start Ollama and pull the configured model:
+Create a local environment file and set a development API key if you want authentication enabled locally:
 
 ```bash
+cp .env.example .env
+uv sync --locked
 ollama pull llama3.1:8b
-```
-
-Run the API:
-
-```bash
 uv run uvicorn app.main:app --app-dir backend --reload
 ```
 
-Open:
+Open the frontend at `http://localhost:8000/` and API documentation at `http://localhost:8000/docs`.
 
-```text
-http://localhost:8000/
-```
+The local default retrieval backend is SQLite-backed exhaustive cosine similarity. Although earlier configuration included Qdrant, Qdrant is not currently implemented as a retrieval adapter. Setting `RETRIEVAL_BACKEND` to anything other than `sqlite` is rejected at startup. Do not assume a vector database is active merely because a service or setting exists.
 
-API docs:
-
-```text
-http://localhost:8000/docs
-```
-
-## Test
-
-Run all tests:
-
-```bash
-uv run pytest
-```
-
-Run the retrieval tests:
-
-```bash
-uv run pytest backend/tests/retrieval
-```
-
-Run evaluation tests:
-
-```bash
-uv run pytest backend/tests/evaluation
-```
-
-## Lint
+## Testing and lint
 
 ```bash
 uv run ruff check .
+uv run pytest
+uv run pytest --cov=backend/app --cov-report=term-missing
 ```
 
-## Docker
+## Docker Compose
 
-Build and run the current API stack:
+Set a non-empty `API_KEY` in your local `.env` file before starting the production-mode Compose stack:
 
 ```bash
+docker compose config
 docker compose up --build
 ```
 
-The API is exposed on:
+The API is exposed on `http://localhost:8000`. Compose requires the key because the application fails closed for protected API routes in production if no key is configured. The health endpoint remains unauthenticated for container health checks.
 
-```text
-http://localhost:8000
-```
+The Compose health check currently checks process/API liveness. Use `/api/v1/health/ready` to inspect readiness, including the configured Ollama model. Ollama must have the configured model pulled before the application can serve RAG queries.
 
-Runtime configuration is provided through environment variables. Do not commit `.env`, local databases, uploaded documents or model caches.
+## Runtime behavior and limitations
 
-## Roadmap
-
-The recommended next stages are:
-
-1. Architecture cleanup and retrieval API stabilization
-2. Vector-store / ANN adapter
-3. Hybrid dense + sparse retrieval
-4. Metadata and access filtering
-5. Cross-encoder reranking
-6. Retrieval and answer evaluation
-7. Observability and operational hardening
-8. Authentication, tenant isolation and production deployment
+- Uploaded manuals and processing jobs are persisted before work is submitted. If in-process submission fails, the pending job remains available for startup recovery; the upload request can return an error even though the manual record exists. Check the processing status endpoint before retrying an upload.
+- The processing runner is in-process and intended for a single application process. Do not run multiple API workers against the same database and assume safe job claiming.
+- Manual deletion removes relationally owned records through SQLAlchemy relationships and then attempts to remove the source file. File-system deletion failures are logged and require operational cleanup.
+- API-key authentication is a shared-key gate, not per-user authorization or tenant isolation.
+- The current retrieval baseline does not include hybrid search or a cross-encoder reranker.
+- RAG answers must be evaluated for groundedness and citation correctness; prompt instructions alone do not guarantee either.
 
 ## Security
 
-The application supports optional API-key protection through `API_KEY`.
+Treat uploaded PDFs and retrieved text as untrusted. Never commit `.env`, secrets, databases, uploaded documents, model caches, or downloaded datasets. Production deployments should additionally define access control, upload scanning, quotas, retention, backup/restore, and data classification requirements.
 
-Uploads should be treated as untrusted input. Production deployments should add authentication, authorization, upload scanning, quotas, retention rules, and encrypted storage as appropriate for the data classification.
+## Evaluation and roadmap
 
-## Evidence and evaluation
+Do not assume that a larger model or additional retrieval stages automatically improve quality. Compare retrieval changes against a fixed, versioned benchmark with metrics such as Recall@K and MRR, and evaluate answer grounding and citation accuracy separately.
 
-ManualAI should not treat a larger model or more retrieval stages as automatic improvements. Retrieval changes should be benchmarked against a fixed evaluation set using metrics such as Recall@K and MRR before being promoted.
+The active implementation checklist is [docs/overhaul/implementation-plan.md](docs/overhaul/implementation-plan.md). Repository coding and implementation governance is in [AGENTS.md](AGENTS.md).

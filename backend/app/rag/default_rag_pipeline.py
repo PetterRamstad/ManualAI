@@ -27,7 +27,10 @@ class DefaultRAGPipeline(RAGPipeline):
         retrieval_request = RetrievalRequest(
             query=request.query,
             top_k=request.top_k or self._configuration.default_top_k,
-            candidate_k=request.candidate_k or self._configuration.default_candidate_k,
+            candidate_k=max(
+                request.candidate_k or self._configuration.default_candidate_k,
+                request.top_k or self._configuration.default_top_k,
+            ),
             score_threshold=(
                 request.score_threshold
                 if request.score_threshold is not None

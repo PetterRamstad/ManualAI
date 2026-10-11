@@ -2,12 +2,15 @@ name: CI
 
 on:
   push:
-    branches: ["main", "develop", "feature/**"]
+    branches: ["main", "develop", "feature/**", "overhaul/**"]
   pull_request:
 
 jobs:
   test:
     runs-on: ubuntu-latest
+    env:
+      ENVIRONMENT: test
+      DATABASE_URL: sqlite:///./data/database/ci.db
 
     steps:
       - uses: actions/checkout@v4
@@ -26,5 +29,13 @@ jobs:
       - name: Lint
         run: uv run ruff check .
 
-      - name: Tests
-        run: uv run pytest
+      - name: Tests with coverage report
+        run: uv run pytest --cov=backend/app --cov-report=term-missing
+
+      - name: Validate migrations
+        run: |
+          mkdir -p data/database
+          uv run alembic upgrade head
+
+      - name: Build application container
+        run: docker build -t manualai:ci .

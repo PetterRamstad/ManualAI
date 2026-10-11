@@ -1,4 +1,4 @@
-from app.retrieval import RetrievalRequest, RetrieverConfiguration, RetrievalResult
+from app.retrieval import RetrievalRequest, RetrievalResult, RetrieverConfiguration
 from tests.factories import create_similarity_search_result
 from tests.retrieval.fake_retriever import FakeRetriever
 
