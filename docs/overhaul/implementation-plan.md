@@ -1,144 +1,151 @@
 # ManualAI Overhaul Implementation Plan
 
-**Status:** In progress  
-**Source of truth:** `docs/audits/ManualAI_overhaul_audit.md` (the audit produced before implementation)  
-**Implementation branch:** `overhaul/phase-0-governance-baseline`  
-**Governing instructions:** `AGENTS.md`
+**Status:** Implementation in progress, verification pending  
+**Source of truth:** the original overhaul audit and this checklist  
+**Branch:** `overhaul/phase-0-governance-baseline`  
+**Governance:** `AGENTS.md`
 
-This plan tracks the audit's recommendations as small, reviewable implementation phases. Do not mark an item complete until the change is present and its acceptance criteria have observable evidence. Static inspection is not a substitute for running tests.
+Checkboxes indicate source changes or documented decisions, not proof that tests pass. Verification status is recorded separately. The user reported that the initial baseline commands worked, but exact outputs and counts were not provided, so those checks are recorded as user-reported rather than independently verified.
 
 ## Working rules
 
-- Preserve the current architecture unless evidence supports a targeted change.
-- Keep each implementation unit focused and add regression tests with behavior changes.
-- Do not claim a test, container check, benchmark, or independent review ran unless its result is available.
-- Prefer reversible branch-based changes. Do not merge into `main`, deploy, or delete user data as part of this plan without explicit authorization.
-- Use two substantive revision cycles as the default limit before reporting a blocker.
-- Where independent agents are unavailable, perform clearly labelled planning, criticism, and verification passes without claiming separate-agent execution.
+- Keep changes on the overhaul branch until reviewed.
+- Preserve the architecture unless evidence justifies a change.
+- Add regression tests for behavior changes.
+- Do not claim tests, containers, benchmarks, or reviews ran without observable evidence.
+- Use two substantive revision cycles as the default limit before escalating a blocker.
+- Where separate agents are unavailable, use labelled review passes rather than claiming agent independence.
 
 ## Phase 0: Baseline and contract freeze
 
-**Goal:** establish the real state of the repository before changing behavior.
+- [x] User reports `uv sync --locked`, `uv run ruff check .`, `uv run pytest`, and `docker compose config` worked.
+- [x] Confirmed existing test, lint, dependency, and Compose commands in repository documentation/CI.
+- [ ] Record baseline commit SHA and exact environment.
+- [ ] Record exact test count, lint output, coverage, and Compose output in `docs/audits/overhaul-baseline.md`.
+- [ ] Exercise full upload, processing, query, citations, deletion, and restart recovery end to end.
 
-- [ ] Record the starting commit and current branch.
-- [ ] Run `uv sync --locked`.
-- [ ] Run `uv run ruff check .`.
-- [ ] Run `uv run pytest`; record test count, failures, duration, and environment.
-- [ ] Run coverage if available and record the baseline rather than inventing a target.
-- [ ] Validate `docker compose config`.
-- [ ] Build and test the application using existing volumes, then use isolated clean test volumes if safe and available.
-- [ ] Exercise upload, processing status, query, citation display, delete, and restart recovery.
-- [ ] Capture OpenAPI and document route authentication policy.
-- [ ] Inventory settings, migrations, models, fixtures, runtime wiring, and CI.
-- [ ] Write results to `docs/audits/overhaul-baseline.md`.
-
-**Exit gate:** baseline report is committed; all failures are categorized as existing failure, environment limitation, or newly discovered defect. No test status is guessed.
+**Phase status:** PARTIAL. The user-reported commands worked, but output was not captured in this conversation and end-to-end smoke tests are outstanding.
 
 ## Phase 1: Correctness, configuration, and security
 
-- [ ] Decide and document the intended API-key policy, including behavior when `API_KEY` is unset.
-- [ ] Apply route authentication consistently with the documented policy.
-- [ ] Validate cross-field RAG request invariants at the API boundary.
-- [ ] Wire embedding and Ollama settings explicitly into runtime adapters.
-- [ ] Define liveness and readiness contracts; return a non-success status when required dependencies are not ready.
-- [ ] Check configured model availability rather than only endpoint availability.
-- [ ] Define background-task submission failure behavior after database commit.
-- [ ] Define deletion and cleanup guarantees across source files and persisted records.
-- [ ] Strengthen parser, upload limit, and safe error-path coverage.
-- [ ] Add structured log context without secrets.
+- [x] Apply API-key dependency to the manual-list route.
+- [x] Fail closed for protected routes in production when API_KEY is missing; preserve keyless development mode.
+- [x] Add cross-field validation for explicit `candidate_k < top_k` RAG requests.
+- [x] Wire embedding model, device, and batch size into document-processing and query embedding runtimes.
+- [x] Wire Ollama host, model name, and timeout into the generation runtime.
+- [x] Return HTTP 503 from readiness when required components are unavailable.
+- [x] Check that the configured Ollama model is present.
+- [x] Define failed background submission behavior: retain the durable pending job for recovery and log context.
+- [x] Add source/chunk/page metadata and explicit untrusted-context guidance to the generation prompt.
+- [x] Add tests for request bounds, API-key policy, prompt metadata, and no-evidence context.
+- [ ] Test deletion failure/reconciliation behavior and all upload/parser failure paths.
+- [ ] Run the new tests and full suite; fix any regressions.
+- [ ] Confirm the configured model tag behavior against a live Ollama response.
 
-**Exit gate:** new regression tests pass, route and readiness contracts are documented, and failure paths have explicit outcomes.
+**Phase status:** IMPLEMENTED IN SOURCE, NOT VERIFIED. Regression tests have been added but not executed here.
 
 ## Phase 2: Processing pipeline reliability
 
-- [ ] Define legal processing-job state transitions.
-- [ ] Make processing/reprocessing idempotent or implement a tested replace-on-reprocess strategy.
-- [ ] Test pending and interrupted job recovery.
+- [x] Keep the durable pending job when immediate in-process submission fails, and log the job/manual IDs.
+- [x] Document that the in-process runner is intended for a single API process.
+- [ ] Define and enforce legal processing-job state transitions.
+- [ ] Prove repeated processing replaces rather than duplicates extracted documents, chunks, and embeddings.
+- [ ] Test pending and interrupted-job recovery, including submission failure during recovery.
 - [ ] Test concurrent submissions and worker limits.
-- [ ] Add or select small, redistributable fixtures for text PDFs, scanned PDFs, tables, malformed PDFs, and encrypted PDFs where supported.
-- [ ] Record per-stage outcomes and duration.
-- [ ] Add a safe cleanup/reconciliation command for incomplete processing.
-- [ ] Document the in-process runner's deployment limits.
+- [ ] Add redistributable fixtures for text PDFs, scanned PDFs, tables, malformed PDFs, and encrypted PDFs where supported.
+- [ ] Add per-stage timing/outcome metrics.
+- [ ] Add a safe reconciliation command for stale jobs and orphaned files.
+- [ ] Run processing and restart recovery tests.
 
-**Exit gate:** repeated processing and restart recovery produce predictable states and consistent derived-record counts.
+**Phase status:** PARTIAL. Submission-failure handling and deployment limitations are documented; reliability proof and additional recovery features remain.
 
 ## Phase 3: Retrieval backend boundary
 
-- [ ] Define a stable vector/search adapter protocol.
-- [ ] Keep SQL-backed cosine search as a reference baseline.
-- [ ] Make an explicit decision: implement Qdrant fully or remove dormant Qdrant wiring until it is ready.
-- [ ] If Qdrant is retained, define collection schema, vector dimension, payload metadata, and ID mapping.
-- [ ] Implement and test backfill/re-index behavior.
-- [ ] Keep writes, deletion, and re-indexing consistent across stores.
-- [ ] Reject unsupported `retrieval_backend` values at startup.
-- [ ] Test persistence across restart and parity against the reference implementation.
+- [x] Make the implementation decision explicit: SQLite is the only supported backend until a Qdrant adapter exists.
+- [x] Reject unsupported `RETRIEVAL_BACKEND` values at application creation.
+- [x] Remove the unused Qdrant service and environment wiring from Compose and `.env.example`.
+- [x] Keep SQLite exhaustive cosine similarity as the reference baseline.
+- [ ] Add a stable backend adapter protocol if/when a second backend is implemented.
+- [ ] Add Qdrant collection schema, ID mapping, payload design, backfill, delete synchronization, and persistence tests before reintroducing it.
+- [ ] Add retrieval backend parity tests and performance benchmarks if a second backend is adopted.
 
-**Exit gate:** selected backend is real, documented, startup-validated, and integration-tested.
+**Phase status:** SQLITE BASELINE CLARIFIED. Qdrant is deliberately deferred, not implemented. It must not be advertised as active.
 
 ## Phase 4: Retrieval and generation evaluation
 
-- [ ] Create a small hand-reviewed, versioned QA benchmark with answerable and unanswerable cases.
-- [ ] Record data provenance and licensing; keep PM209 image-based data separate from ordinary PDF ingestion.
-- [ ] Implement a reproducible evaluation command with deterministic report output.
-- [ ] Capture Recall@K, MRR, hit rate, latency, and failure counts.
+- [x] Improve prompt source metadata and no-evidence instructions.
+- [x] Add unit tests for prompt source metadata and empty retrieval context.
+- [ ] Create a hand-reviewed, versioned QA benchmark with answerable and unanswerable examples.
+- [ ] Record benchmark data provenance and licensing; keep PM209 separate from the ordinary PDF ingestion corpus.
+- [ ] Implement a reproducible evaluation command.
+- [ ] Report Recall@K, MRR, hit rate, latency, and failure counts.
 - [ ] Evaluate answerability, citation correctness, unsupported claims, and no-evidence behavior separately.
-- [ ] Add hybrid retrieval and cross-encoder reranking only as isolated experiments.
-- [ ] Compare each experiment to the same baseline and dataset.
-- [ ] Record model versions, retrieval settings, and prompt version.
+- [ ] Evaluate hybrid search and cross-encoder reranking as isolated experiments against the fixed baseline.
+- [ ] Record model, embedding, retrieval, and prompt versions in reports.
 
-**Exit gate:** every quality change has a before/after report; no technique is accepted merely for being more sophisticated.
+**Phase status:** PROMPT HARDENING IMPLEMENTED, EVALUATION NOT COMPLETE.
 
 ## Phase 5: Frontend and developer experience
 
-- [ ] Improve upload, progress, error, empty-library, and no-evidence states.
-- [ ] Make citations traceable to a manual and page/chunk.
-- [ ] Document Ollama, model, database, OCR, and startup troubleshooting.
-- [ ] Remove empty/dead frontend scaffolding or deliberately implement it, based on usage evidence.
-- [ ] Add browser smoke tests for the primary workflow and errors.
-- [ ] Check accessibility basics.
-- [ ] Reconcile `.env.example` with actual settings and defaults.
-- [ ] Document a clean-clone developer setup.
+- [x] Update README with local setup, test commands, runtime limits, API-key behavior, and current retrieval backend support.
+- [x] Explain that prompts reduce but do not eliminate hallucinations or prompt injection risk.
+- [ ] Improve upload/progress/error/empty-library/no-evidence UI states.
+- [ ] Make citations clickable and traceable to a manual and page/chunk in the frontend.
+- [ ] Remove or implement unused frontend scaffolding based on a confirmed usage review.
+- [ ] Add browser smoke tests for primary workflows and errors.
+- [ ] Review accessibility.
+- [ ] Verify every `.env.example` setting against runtime configuration and defaults.
+- [ ] Validate the clean-clone developer workflow.
 
-**Exit gate:** a new developer can run the documented setup and complete the primary workflow without inspecting implementation internals.
+**Phase status:** DOCUMENTATION UPDATED, FRONTEND WORK REMAINS.
 
 ## Phase 6: Operational hardening
 
-- [ ] State the intended deployment target and security posture.
-- [ ] Pin or deliberately manage container image versions.
-- [ ] Add container build CI and migration validation.
-- [ ] Ensure health checks match the readiness contract.
-- [ ] Document and test backup/restore.
-- [ ] Add useful operational signals for processing failures, model errors, queue depth, and latency.
-- [ ] If multiple API processes are in scope, replace the in-process runner with a durable queue/worker design before claiming multi-worker safety.
-- [ ] Implement tenant isolation only if multi-user hosting is explicitly in scope.
-- [ ] Confirm secrets, uploaded documents, databases, model caches, and downloaded datasets are not committed.
+- [x] Require an API key in production mode for protected endpoints.
+- [x] Make Compose require a non-empty `API_KEY`.
+- [x] Add an overhaul-branch CI trigger.
+- [x] Add coverage reporting, Alembic migration upgrade, and Docker image build steps to CI.
+- [x] Keep the Compose health check on unauthenticated liveness endpoint; readiness has a separate status contract.
+- [ ] Run CI and fix failures.
+- [ ] Deliberately pin/manage Ollama and other base image versions; current Ollama image still uses `latest`.
+- [ ] Add tested backup/restore documentation.
+- [ ] Add useful processing, model-error, latency, and worker metrics.
+- [ ] Replace the in-process runner with a durable queue before claiming multi-process safety.
+- [ ] Verify secrets, uploads, databases, model caches, and datasets are not tracked.
+- [ ] Define deployment target and security posture.
 
-**Exit gate:** the operating model, recovery procedures, and deployment limits are documented and tested.
+**Phase status:** CI AND SECURITY DEFAULTS UPDATED, OPERATIONAL VERIFICATION PENDING.
 
 ## Verification record
 
 | Check | Status | Evidence |
 |---|---|---|
-| Repository baseline tests | NOT RUN | Requires execution in a project environment |
-| Ruff | NOT RUN | Requires execution in a project environment |
-| Docker Compose configuration/build | NOT RUN | Requires Docker runtime |
-| Upload-to-answer end-to-end flow | NOT RUN | Requires runtime smoke test |
-| Independent implementation review | PENDING | Review after the first code changes |
-| Final overhaul acceptance | INCONCLUSIVE | All phase gates must be satisfied |
+| Baseline install/lint/tests/Compose config | USER-REPORTED PASS | User said the four commands worked; exact logs/counts not supplied |
+| New API-key tests | NOT RUN | Test file added |
+| New RAG request validation tests | NOT RUN | Test file added |
+| New prompt tests | NOT RUN | Test file updated |
+| Full pytest suite after changes | NOT RUN | Requires project execution or CI |
+| Ruff after changes | NOT RUN | Requires project execution or CI |
+| Alembic migration check | NOT RUN | CI step added |
+| Docker image build | NOT RUN | CI step added |
+| Live Ollama readiness/model check | NOT RUN | Requires live service |
+| Full upload-to-answer smoke test | NOT RUN | Requires runtime |
+| Independent source review | PENDING | Candidate changes need review after CI |
+| Final overhaul acceptance | INCONCLUSIVE | Phase exit gates remain open |
 
-Allowed verification statuses: `PASS`, `PASS_WITH_LIMITATIONS`, `FAIL`, `INCONCLUSIVE`. Do not convert a not-run check to a pass based on source inspection alone.
+Allowed final verification outcomes: `PASS`, `PASS_WITH_LIMITATIONS`, `FAIL`, `INCONCLUSIVE`.
 
 ## Definition of done
 
-- [ ] Clean-clone setup works using documented instructions.
+- [ ] Clean-clone setup works with documented instructions.
 - [ ] Upload, processing, retrieval, generation, and citations work end to end on a known PDF.
-- [ ] Failure and restart recovery keep processing status accurate.
-- [ ] Reprocessing and deletion do not leave duplicate or stale derived data.
+- [ ] Failure and restart recovery keep job state accurate.
+- [ ] Reprocessing and deletion leave no duplicate/stale derived data or unhandled orphan files.
 - [ ] API-key behavior is intentional and tested.
-- [ ] Readiness reflects the dependencies required by the selected backend.
-- [ ] Retrieval backend selection is real and integration-tested.
-- [ ] No-evidence and prompt-injection behavior are tested.
+- [ ] Readiness reflects required dependencies and configured model availability.
+- [x] Retrieval backend selection does not pretend that an unimplemented backend is active.
+- [ ] No-evidence and prompt-injection behavior is tested end to end.
 - [ ] Retrieval/answer quality has a reproducible baseline and regression report.
-- [ ] CI covers lint, tests, migration validation, and container build.
+- [ ] CI passes lint, tests, migration validation, and container build.
 - [ ] User data, model caches, datasets, and secrets remain outside Git.
 - [ ] Deferred features and deployment limitations are explicitly documented.
