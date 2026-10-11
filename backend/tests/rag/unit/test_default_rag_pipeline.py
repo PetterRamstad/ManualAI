@@ -147,3 +147,26 @@ def test_run_propagates_response_generator_exception() -> None:
         pipeline.run(
             RAGRequest(query="Question"),
         )
+
+
+def test_run_raises_candidate_limit_to_match_explicit_top_k() -> None:
+    retriever = FakeRetriever()
+    pipeline = DefaultRAGPipeline(
+        retriever=retriever,
+        response_generator=FakeResponseGenerator(
+            response=GeneratedResponse(answer="Answer", citations=()),
+        ),
+        configuration=RAGConfiguration(
+            default_top_k=5,
+            default_candidate_k=30,
+        ),
+    )
+
+    pipeline.run(RAGRequest(query="Question", top_k=50))
+
+    assert retriever.calls[0].request == RetrievalRequest(
+        query="Question",
+        top_k=50,
+        candidate_k=50,
+        score_threshold=0.0,
+    )
