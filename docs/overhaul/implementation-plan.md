@@ -75,19 +75,25 @@ Checkboxes indicate source changes or documented decisions, not proof that tests
 
 - [x] Improve prompt source metadata and no-evidence instructions.
 - [x] Add unit tests for prompt source metadata and empty retrieval context.
-- [ ] Create a hand-reviewed, versioned QA benchmark with answerable and unanswerable examples.
+- [ ] Create a hand-reviewed, versioned QA benchmark with real corpus chunk IDs and answerable/unanswerable examples.
 - [ ] Record benchmark data provenance and licensing; keep PM209 separate from the ordinary PDF ingestion corpus.
-- [ ] Implement a reproducible evaluation command.
-- [ ] Report Recall@K, MRR, hit rate, latency, and failure counts.
+- [x] Implement an API-based JSONL evaluation command (`backend/scripts/evaluate_retrieval.py`).
+- [x] Report Recall@K, MRR, hit rate, latency, and API failure counts from the runner.
+- [x] Document benchmark schema, command usage, and interpretation limits in `docs/evaluation/retrieval-evaluation.md`.
+- [x] Add unit tests for benchmark JSONL parsing and validation.
 - [ ] Evaluate answerability, citation correctness, unsupported claims, and no-evidence behavior separately.
 - [ ] Evaluate hybrid search and cross-encoder reranking as isolated experiments against the fixed baseline.
 - [ ] Record model, embedding, retrieval, and prompt versions in reports.
 
-**Phase status:** PROMPT HARDENING IMPLEMENTED, EVALUATION NOT COMPLETE.
+**Phase status:** PROMPT HARDENING AND EVALUATION RUNNER IMPLEMENTED. A real, hand-reviewed benchmark and answer-grounding evaluation remain outstanding.
 
 ## Phase 5: Frontend and developer experience
 
 - [x] Update README with local setup, test commands, runtime limits, API-key behavior, and current retrieval backend support.
+- [x] Add an API-key input to the frontend and attach it to protected requests using session storage.
+- [x] Route file downloads through an authenticated fetch instead of an unauthenticated direct link.
+- [x] Align the frontend's processing polling with the persisted `pending` job state.
+- [x] Display source name alongside cited chunk ID and page numbers.
 - [x] Explain that prompts reduce but do not eliminate hallucinations or prompt injection risk.
 - [ ] Improve upload/progress/error/empty-library/no-evidence UI states.
 - [ ] Make citations clickable and traceable to a manual and page/chunk in the frontend.
@@ -97,7 +103,7 @@ Checkboxes indicate source changes or documented decisions, not proof that tests
 - [ ] Verify every `.env.example` setting against runtime configuration and defaults.
 - [ ] Validate the clean-clone developer workflow.
 
-**Phase status:** DOCUMENTATION UPDATED, FRONTEND WORK REMAINS.
+**Phase status:** DOCUMENTATION AND BASIC API-KEY/SOURCE UI UPDATED. Browser tests, richer progress/error UX, and accessibility review remain.
 
 ## Phase 6: Operational hardening
 
@@ -106,7 +112,7 @@ Checkboxes indicate source changes or documented decisions, not proof that tests
 - [x] Add an overhaul-branch CI trigger.
 - [x] Add coverage reporting, Alembic migration upgrade, and Docker image build steps to CI.
 - [x] Keep the Compose health check on unauthenticated liveness endpoint; readiness has a separate status contract.
-- [ ] Run CI and fix failures.
+- [ ] Run CI and fix failures. (PR opened; workflow result not yet available.)
 - [ ] Deliberately pin/manage Ollama and other base image versions; current Ollama image still uses `latest`.
 - [ ] Add tested backup/restore documentation.
 - [ ] Add useful processing, model-error, latency, and worker metrics.
@@ -121,9 +127,11 @@ Checkboxes indicate source changes or documented decisions, not proof that tests
 | Check | Status | Evidence |
 |---|---|---|
 | Baseline install/lint/tests/Compose config | USER-REPORTED PASS | User said the four commands worked; exact logs/counts not supplied |
-| New API-key tests | NOT RUN | Test file added |
-| New RAG request validation tests | NOT RUN | Test file added |
-| New prompt tests | NOT RUN | Test file updated |
+| New API-key tests | NOT RUN | `backend/tests/core/test_security.py` added |
+| New RAG request validation tests | NOT RUN | `backend/tests/schemas/test_rag_request.py` added |
+| New prompt tests | NOT RUN | `backend/tests/generation/builders/test_default_prompt_builder.py` updated |
+| Retrieval evaluation loader tests | NOT RUN | `backend/tests/evaluation/test_retrieval_evaluation.py` added |
+| Runtime configuration tests | NOT RUN | `backend/tests/rag/test_runtime_configuration.py` added |
 | Full pytest suite after changes | NOT RUN | Requires project execution or CI |
 | Ruff after changes | NOT RUN | Requires project execution or CI |
 | Alembic migration check | NOT RUN | CI step added |
@@ -145,7 +153,7 @@ Allowed final verification outcomes: `PASS`, `PASS_WITH_LIMITATIONS`, `FAIL`, `I
 - [ ] Readiness reflects required dependencies and configured model availability.
 - [x] Retrieval backend selection does not pretend that an unimplemented backend is active.
 - [ ] No-evidence and prompt-injection behavior is tested end to end.
-- [ ] Retrieval/answer quality has a reproducible baseline and regression report.
+- [ ] Retrieval/answer quality has a reproducible baseline and regression report from a real reviewed benchmark.
 - [ ] CI passes lint, tests, migration validation, and container build.
 - [ ] User data, model caches, datasets, and secrets remain outside Git.
 - [ ] Deferred features and deployment limitations are explicitly documented.
