@@ -1,6 +1,7 @@
 import {
     askManual,
     deleteManual,
+    downloadManual,
     getHealth,
     getManualDownloadUrl,
     getManualProcessingStatus,
@@ -92,12 +93,17 @@ function createManualCard(manual) {
             </div>
         </div>
         <div class="manual-actions">
-            <a class="button secondary" href="${getManualDownloadUrl(manual.id)}">Download</a>
+            <button class="button secondary download-button" type="button">Download</button>
             <button class="button danger-button" type="button">Delete</button>
         </div>
     `;
 
     article.querySelector(".danger-button").addEventListener("click", () => handleDelete(manual, article));
+    article.querySelector(".download-button").addEventListener("click", () => {
+        downloadManual(manual.id, manual.original_filename).catch((error) => {
+            uploadStatus.textContent = getErrorMessage(error);
+        });
+    });
     updateProcessingStatus(manual.id, article.querySelector(`[data-progress-for="${manual.id}"]`));
 
     return article;
