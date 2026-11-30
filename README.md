@@ -2,6 +2,8 @@
 
 ManualAI is a private document-management and retrieval-augmented generation (RAG) system for asking questions about uploaded manuals while keeping the retrieval pipeline inspectable.
 
+ManualAI is intended to be **multimodal and fully local**: besides the text in a manual, it should understand its images (figures, diagrams, photos of controls and parts) with a vision-language model that runs on the user's own machine, so no manual content is sent to an external service. **Status:** text extraction and OCR of scanned pages are implemented; local image understanding is planned and not yet implemented. See [Phase F in the roadmap](docs/architecture/implementation_roadmap.md#phase-f-local-image-understanding-multimodal).
+
 ## Architecture
 
 ```text
@@ -84,6 +86,7 @@ The Compose health check currently checks process/API liveness. Use `/api/v1/hea
 - Manual deletion removes relationally owned records through SQLAlchemy relationships and then attempts to remove the source file. File-system deletion failures are logged and require operational cleanup.
 - API-key authentication is a shared-key gate, not per-user authorization or tenant isolation.
 - The current retrieval baseline does not include hybrid search or a cross-encoder reranker.
+- Images in manuals are currently only read through OCR (text in the image). Understanding figures, diagrams and photos with a local vision-language model is planned, not implemented.
 - RAG answers must be evaluated for groundedness and citation correctness; prompt instructions alone do not guarantee either.
 
 ## Security

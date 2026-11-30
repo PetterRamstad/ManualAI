@@ -54,6 +54,28 @@ This roadmap combines the current project analysis, research recommendations and
 - [ ] Secret management
 - [ ] Backup/recovery tests
 
+## Phase F: Local image understanding (multimodal)
+
+Goal: answer questions that depend on the images in a manual (figures, wiring diagrams, labelled photos of controls and parts), not only on its text, with every model running locally.
+
+Constraints:
+
+- **Local only.** Image understanding runs on the user's machine (for example a vision-language model served through Ollama). No manual pages or images are sent to an external API.
+- **Measured, not assumed.** A model or stage is adopted only if it improves a fixed benchmark (see `docs/evaluation/retrieval-evaluation.md`); PM209 stays a separate evaluation set, as `AGENTS.md` requires.
+- **Same architecture.** New stages follow the existing protocol, immutable-model and composition-root decisions (ADR-001, ADR-002, ADR-006).
+
+Checklist:
+
+- [ ] Extract embedded images and figure regions per page (the PyMuPDF page renderer already produces page images) and persist them with manual, page and bounding-box references.
+- [ ] Define an `ImageDescriber` protocol and a local vision-language implementation; select the model by benchmark, with model name and version recorded in configuration and reports.
+- [ ] Generate a text description per image and index it alongside text chunks, linked to its page, so the existing text retrieval can find figures.
+- [ ] Evaluate an image-embedding retriever (CLIP/SigLIP-class model) as a separate, optional experiment against the text-description baseline.
+- [ ] Pass the retrieved image (or its description) to a local multimodal model at answer time, and cite figures with manual, page and figure reference.
+- [ ] Readiness check: report whether the configured vision model is available.
+- [ ] Tests: protocol contract tests, a fake describer for unit tests, fixtures with redistributable images, and failure paths (model missing, unreadable image, timeouts).
+- [ ] Evaluation: a hand-reviewed set of image-dependent questions; report answer accuracy and figure-citation correctness separately from text-only questions.
+- [ ] Resource limits: document GPU/CPU and memory needs, batch size and processing time per page.
+
 ## Definition of done for Retrieval Experience
 
 Retrieval Experience should not be considered complete until:
