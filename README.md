@@ -1,5 +1,11 @@
 # ManualAI
 
+ManualAI answers questions about uploaded PDF manuals with an inspectable retrieval pipeline: every answer comes with the retrieved passages it used (rank, similarity score, pages), and by default everything runs locally. Stack: Python 3.12, FastAPI, SQLAlchemy and Alembic on SQLite, sentence-transformers for embeddings and a local LLM through Ollama.
+
+<!-- TODO-IMAGE: Question and answer in the ManualAI web UI with cited sources below -->
+
+Case study: [ManualAI case study](https://github.com/PetterRamstad/portfolio/blob/main/projects/manualai.md)
+
 ManualAI is a private document-management and retrieval-augmented generation (RAG) system for asking questions about uploaded manuals while keeping the retrieval pipeline inspectable.
 
 ## Architecture
