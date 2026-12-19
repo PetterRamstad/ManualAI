@@ -4,7 +4,7 @@ ManualAI answers questions about uploaded PDF manuals with an inspectable retrie
 
 <!-- TODO-IMAGE: Question and answer in the ManualAI web UI with cited sources below -->
 
-Case study: [ManualAI case study](https://github.com/PetterRamstad/portfolio/blob/main/projects/manualai.md)
+Case study: [ManualAI case study](https://github.com/PetterRamstad/portifolio/blob/main/projects/manualai.md)
 
 ## Architecture
 
