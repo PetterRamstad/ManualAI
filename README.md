@@ -98,4 +98,4 @@ Treat uploaded PDFs and retrieved text as untrusted. Never commit `.env`, secret
 
 Do not assume that a larger model or additional retrieval stages automatically improve quality. Compare retrieval changes against a fixed, versioned benchmark with metrics such as Recall@K and MRR, and evaluate answer grounding and citation accuracy separately.
 
-The active implementation checklist is [docs/overhaul/implementation-plan.md](docs/overhaul/implementation-plan.md). Repository coding and implementation governance is in [AGENTS.md](AGENTS.md).
+The active implementation checklist is [docs/overhaul/implementation-plan.md](docs/overhaul/implementation-plan.md).

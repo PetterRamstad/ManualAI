@@ -3,7 +3,6 @@
 **Status:** Implementation in progress, verification pending  
 **Source of truth:** the original overhaul audit and this checklist  
 **Branch:** `overhaul/phase-0-governance-baseline`  
-**Governance:** `AGENTS.md`
 
 Checkboxes indicate source changes or documented decisions, not proof that tests pass. Verification status is recorded separately. The user reported that the initial baseline commands worked, but exact outputs and counts were not provided, so those checks are recorded as user-reported rather than independently verified.
 
